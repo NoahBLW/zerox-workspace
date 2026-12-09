@@ -1,0 +1,49 @@
+{
+  "name": "zerox-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source personal workspace for mail, AI and software projects.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "prepare": "node scripts/install-git-hooks.mjs",
+    "dev": "npm run dev -w @repo/web",
+    "build": "npm run build -w @repo/web",
+    "start": "npm run start -w @repo/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run test:e2e -w @repo/web",
+    "screenshots": "npm run screenshots -w @repo/web",
+    "privacy:check": "node scripts/privacy-check.mjs --all",
+    "secrets:scan": "gitleaks git --redact --no-banner . && gitleaks dir --redact --no-banner .",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run privacy:check && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.1",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-jsx-a11y-x": "0.2.1",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

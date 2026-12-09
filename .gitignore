@@ -1,0 +1,110 @@
+# ---------------------------------------------------------------------------
+# This repository is public. Nothing personal, secret or production-derived
+# may ever be committed. A .gitignore is only the first line of defence:
+# pre-commit/pre-push hooks and CI also run scripts/privacy-check.mjs and
+# gitleaks. See CLAUDE.md › "Privacy and secrets".
+# ---------------------------------------------------------------------------
+
+# Dependencies
+node_modules/
+.npm/
+.pnpm-store/
+
+# Build output
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Tests and reports
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+.vitest/
+
+# Environment files: only .env.example is tracked
+.env
+.env.*
+!.env.example
+
+# Credentials, keys and certificates
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+id_rsa*
+id_ecdsa*
+id_ed25519*
+credentials*.json
+client_secret*.json
+service-account*.json
+oauth*.json
+*.token
+secrets/
+.secrets/
+.secrets.*
+
+# Hosting and backend tooling state
+.vercel/
+.supabase/
+supabase/.temp/
+supabase/.branches/
+supabase/.env*
+
+# Local databases, dumps and data exports
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.dump
+*.sql.gz
+*.bak
+*.backup
+exports/
+data-exports/
+backups/
+user-data/
+
+# Mail data (real messages must never be committed)
+*.eml
+*.emlx
+*.mbox
+*.msg
+*.pst
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Local companion (Connect) runtime data and build output
+apps/connect/target/
+apps/connect/src-tauri/target/
+apps/connect/src-tauri/gen/
+.connect/
+connect-runtime/
+
+# Private tooling configuration
+.claude/settings.local.json
+CLAUDE.local.md
+.mcp.local.json
+
+# Operating system and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~

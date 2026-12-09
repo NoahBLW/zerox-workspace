@@ -1,0 +1,14 @@
+#!/bin/sh
+# Pre-commit gate: blocks personal data and secrets before they enter history.
+# Inspects the *staged* content (what will actually be committed), not the
+# working tree. Do not bypass with --no-verify; fix the finding instead.
+set -eu
+
+node scripts/privacy-check.mjs --staged
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed — commit blocked."
+  echo "Install it (https://github.com/gitleaks/gitleaks#installing) and retry."
+  exit 1
+fi
+gitleaks git --pre-commit --staged --redact --no-banner .

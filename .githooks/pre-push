@@ -1,0 +1,25 @@
+#!/bin/sh
+# Pre-push gate: re-checks everything that is about to leave this machine.
+#  1. gitleaks over the commits being pushed (and the full history on first push)
+#  2. privacy-check over commit metadata (author e-mails) of those commits
+#  3. privacy-check over all tracked files at HEAD
+set -eu
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-push: gitleaks is not installed — push blocked."
+  exit 1
+fi
+
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue   # branch deletion
+  if [ "$remote_sha" = "$zero" ]; then
+    range="$local_sha"                      # new branch: scan its whole history
+  else
+    range="$remote_sha..$local_sha"
+  fi
+  gitleaks git --redact --no-banner --log-opts="$range" .
+  node scripts/privacy-check.mjs --commits "$range"
+done
+
+node scripts/privacy-check.mjs --all

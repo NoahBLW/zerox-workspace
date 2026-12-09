@@ -1,0 +1,16 @@
+# gitleaks configuration — runs in the pre-commit hook, the pre-push hook and CI.
+# Extends the upstream rule set; only generated or third-party paths are skipped.
+title = "ZeroX Workspace"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated output and dependency lockfile (integrity hashes look like secrets)"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)\.next/''',
+  '''(^|/)playwright-report/''',
+  '''(^|/)test-results/''',
+  '''(^|/)package-lock\.json$''',
+]
