@@ -6,6 +6,16 @@ set -eu
 
 node scripts/privacy-check.mjs --staged
 
+# Formatting of the staged files (the same check CI runs on the whole repository).
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -n "$staged" ]; then
+  # shellcheck disable=SC2086
+  npx --no-install prettier --check --ignore-unknown --log-level warn $staged || {
+    echo "pre-commit: run \`npm run format\` and stage the result."
+    exit 1
+  }
+fi
+
 if ! command -v gitleaks >/dev/null 2>&1; then
   echo "pre-commit: gitleaks is not installed — commit blocked."
   echo "Install it (https://github.com/gitleaks/gitleaks#installing) and retry."

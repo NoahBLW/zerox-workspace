@@ -14,7 +14,10 @@ test.describe("landing page @public", () => {
   test("leads to sign-up and sign-in", async ({ page }) => {
     await page.goto("/");
     // Open instances invite sign-up; invitation-only instances (SIGNUP_MODE=allowlist) lead to sign-in.
-    const primary = page.getByRole("main").getByRole("link", { name: /^(Create an Account|Sign In)$/ }).first();
+    const primary = page
+      .getByRole("main")
+      .getByRole("link", { name: /^(Create an Account|Sign In)$/ })
+      .first();
     const inviteOnly = (await primary.textContent())?.includes("Sign In") ?? false;
     await primary.click();
     await expect(page).toHaveURL(inviteOnly ? /\/sign-in$/ : /\/sign-up$/);
