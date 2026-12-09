@@ -1,0 +1,225 @@
+{
+  "Metadata": {
+    "description": "An open-source personal workspace for mail, AI and software projects. Keyboard-first, private by design, self-hostable.",
+    "appTitle": "App Preview"
+  },
+  "Common": {
+    "close": "Close",
+    "planned": "Planned",
+    "phase": "Phase {number}",
+    "keyNames": {
+      "command": "Command",
+      "control": "Control",
+      "option": "Option",
+      "shift": "Shift",
+      "then": "then"
+    }
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "inbox": "Inbox",
+    "chat": "Chat",
+    "projects": "Projects",
+    "agents": "Agents",
+    "settings": "Settings"
+  },
+  "Shell": {
+    "skipToContent": "Skip to content",
+    "search": "Search…",
+    "showSidebar": "Show Sidebar",
+    "hideSidebar": "Hide Sidebar",
+    "resizeSidebar": "Resize sidebar",
+    "mainMenu": "Main menu",
+    "menu": {
+      "settings": "Settings…",
+      "commandPalette": "Command Palette",
+      "shortcuts": "Keyboard Shortcuts",
+      "appearance": "Appearance",
+      "website": "Back to Website"
+    }
+  },
+  "Palette": {
+    "label": "Command palette",
+    "placeholder": "Type a command or search…",
+    "empty": "No matching commands.",
+    "groups": {
+      "navigation": "Go To",
+      "view": "View",
+      "appearance": "Appearance",
+      "accent": "Accent Color",
+      "language": "Language",
+      "help": "Help"
+    },
+    "commands": {
+      "goInbox": "Inbox",
+      "goChat": "Chat",
+      "goProjects": "Projects",
+      "goAgents": "Agents",
+      "goSettings": "Settings",
+      "toggleSidebar": "Show or Hide Sidebar",
+      "themeSystem": "Use System Appearance",
+      "themeLight": "Use Light Appearance",
+      "themeDark": "Use Dark Appearance",
+      "accent": "Use {color} Accent",
+      "languageAuto": "Use Browser Language",
+      "languageEn": "Switch to English",
+      "languageDe": "Switch to German (Deutsch)",
+      "shortcuts": "Keyboard Shortcuts",
+      "website": "Open Website"
+    }
+  },
+  "Shortcuts": {
+    "title": "Keyboard Shortcuts",
+    "description": "Single-key shortcuts pause while you type in a text field.",
+    "groups": {
+      "general": "General",
+      "navigation": "Navigation",
+      "view": "View"
+    },
+    "items": {
+      "commandPalette": "Open command palette",
+      "settings": "Open Settings",
+      "shortcuts": "Show keyboard shortcuts",
+      "toggleSidebar": "Show or hide sidebar",
+      "goInbox": "Go to Inbox",
+      "goChat": "Go to Chat",
+      "goProjects": "Go to Projects",
+      "goAgents": "Go to Agents",
+      "goSettings": "Go to Settings"
+    }
+  },
+  "Settings": {
+    "title": "Settings",
+    "appearance": {
+      "heading": "Appearance",
+      "label": "Mode",
+      "description": "System follows your device and switches automatically.",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "accent": {
+      "label": "Accent color",
+      "description": "Used for buttons, selection and sidebar icons.",
+      "blue": "Blue",
+      "purple": "Purple",
+      "pink": "Pink",
+      "red": "Red",
+      "orange": "Orange",
+      "green": "Green",
+      "graphite": "Graphite"
+    },
+    "language": {
+      "heading": "General",
+      "label": "Language",
+      "description": "Automatic uses your browser's preferred language.",
+      "auto": "Automatic",
+      "en": "English",
+      "de": "Deutsch"
+    },
+    "storageNote": "These settings are saved in this browser only. When accounts arrive in phase 2, they move to your account and sync across devices."
+  },
+  "Unavailable": {
+    "roadmap": "View Roadmap",
+    "openSettings": "Open Settings",
+    "inbox": {
+      "title": "Mail isn't available yet",
+      "description": "The unified inbox for Gmail, iCloud, Outlook and IMAP accounts is being built in phase 3. This version connects to no mail account and reads no mail."
+    },
+    "chat": {
+      "title": "Chat isn't available yet",
+      "description": "Chat with the AI providers you choose — local models through Ollama or LM Studio, or your own API keys — arrives in phase 4. No AI service is contacted in this version."
+    },
+    "projects": {
+      "title": "Projects aren't available yet",
+      "description": "Projects with tasks, documents, notes and linked conversations are planned for phase 7."
+    },
+    "agents": {
+      "title": "Agents aren't available yet",
+      "description": "A live, read-only view of your Herdr workspaces and coding agents such as Claude Code and Codex is planned for phase 7. It will connect through the local companion, never by running commands remotely."
+    }
+  },
+  "Roadmap": {
+    "status": {
+      "done": "Done",
+      "inProgress": "In progress",
+      "planned": "Planned"
+    },
+    "phases": {
+      "foundation": {
+        "title": "Foundation",
+        "description": "Monorepo, design system, app shell, command palette, CI, secret scanning and deployment."
+      },
+      "accounts": {
+        "title": "Accounts and setup",
+        "description": "Sign-up, per-user isolation with row-level security, settings sync and the setup assistant."
+      },
+      "mail": {
+        "title": "Unified inbox",
+        "description": "Gmail, iCloud, Outlook and IMAP/SMTP accounts in one three-column inbox."
+      },
+      "assistant": {
+        "title": "AI workspace",
+        "description": "Streaming chat with providers you connect yourself, local or in the cloud."
+      },
+      "connect": {
+        "title": "Connect companion",
+        "description": "A small desktop app that links Ollama and LM Studio on your computer without opening ports."
+      },
+      "smartMail": {
+        "title": "Mail intelligence",
+        "description": "Opt-in categories, summaries, reply drafts and deadline detection with the AI you choose."
+      },
+      "projects": {
+        "title": "Projects and agents",
+        "description": "Projects, tasks, documents, rule-based automations and live Herdr agent status."
+      },
+      "hardening": {
+        "title": "Hardening and launch",
+        "description": "Security and isolation tests, performance budgets, a public demo with synthetic data."
+      }
+    }
+  },
+  "Landing": {
+    "nav": {
+      "principles": "Principles",
+      "roadmap": "Roadmap",
+      "openApp": "Open App"
+    },
+    "status": "In development — {done} of {total} phases complete",
+    "headline": "Mail, AI and your projects, in one calm window.",
+    "lede": "An open-source personal workspace. Bring your own mail accounts and the AI you trust — including models running on your own computer — and work from the keyboard.",
+    "primaryCta": "Open the App Preview",
+    "secondaryCta": "See the Roadmap",
+    "previewNote": "The preview shows the app shell and settings. Mail, chat and projects follow in later phases.",
+    "principles": {
+      "heading": "Principles",
+      "intro": "The rules this project is built against. The roadmap shows what already works.",
+      "privacy": {
+        "title": "Private by design",
+        "description": "AI reads your mail only after you switch it on. Received mail is treated as untrusted data and never triggers actions on its own."
+      },
+      "local": {
+        "title": "Local AI is first-class",
+        "description": "Use models in Ollama or LM Studio on your own computer. The companion links them without opening ports on your router."
+      },
+      "open": {
+        "title": "Open and self-hostable",
+        "description": "MIT-licensed and documented, so you can run your own instance with your own database instead of trusting someone else's."
+      }
+    },
+    "roadmap": {
+      "heading": "Roadmap",
+      "intro": "Built in the open, one phase at a time. Nothing appears as working before it is."
+    },
+    "footer": {
+      "license": "Open source under the MIT License.",
+      "repository": "Source Code"
+    }
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The address may be mistyped, or the page has moved.",
+    "home": "Go to Start Page"
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "Metadata": {
+    "description": "Ein quelloffener persönlicher Arbeitsbereich für E-Mail, KI und Softwareprojekte. Mit der Tastatur bedienbar, datenschutzfreundlich gebaut, selbst hostbar.",
+    "appTitle": "App-Vorschau"
+  },
+  "Common": {
+    "close": "Schließen",
+    "planned": "Geplant",
+    "phase": "Phase {number}",
+    "keyNames": {
+      "command": "Befehlstaste",
+      "control": "Control",
+      "option": "Wahltaste",
+      "shift": "Umschalttaste",
+      "then": "dann"
+    }
+  },
+  "Nav": {
+    "label": "Hauptnavigation",
+    "inbox": "Posteingang",
+    "chat": "Chat",
+    "projects": "Projekte",
+    "agents": "Agenten",
+    "settings": "Einstellungen"
+  },
+  "Shell": {
+    "skipToContent": "Zum Inhalt springen",
+    "search": "Suchen …",
+    "showSidebar": "Seitenleiste einblenden",
+    "hideSidebar": "Seitenleiste ausblenden",
+    "resizeSidebar": "Breite der Seitenleiste ändern",
+    "mainMenu": "Hauptmenü",
+    "menu": {
+      "settings": "Einstellungen …",
+      "commandPalette": "Befehlspalette",
+      "shortcuts": "Tastaturkurzbefehle",
+      "appearance": "Erscheinungsbild",
+      "website": "Zurück zur Website"
+    }
+  },
+  "Palette": {
+    "label": "Befehlspalette",
+    "placeholder": "Befehl eingeben oder suchen …",
+    "empty": "Keine passenden Befehle.",
+    "groups": {
+      "navigation": "Gehe zu",
+      "view": "Darstellung",
+      "appearance": "Erscheinungsbild",
+      "accent": "Akzentfarbe",
+      "language": "Sprache",
+      "help": "Hilfe"
+    },
+    "commands": {
+      "goInbox": "Posteingang",
+      "goChat": "Chat",
+      "goProjects": "Projekte",
+      "goAgents": "Agenten",
+      "goSettings": "Einstellungen",
+      "toggleSidebar": "Seitenleiste ein- oder ausblenden",
+      "themeSystem": "Erscheinungsbild des Systems verwenden",
+      "themeLight": "Helles Erscheinungsbild verwenden",
+      "themeDark": "Dunkles Erscheinungsbild verwenden",
+      "accent": "Akzentfarbe {color} verwenden",
+      "languageAuto": "Sprache des Browsers verwenden",
+      "languageEn": "Auf Englisch umstellen (English)",
+      "languageDe": "Auf Deutsch umstellen",
+      "shortcuts": "Tastaturkurzbefehle",
+      "website": "Website öffnen"
+    }
+  },
+  "Shortcuts": {
+    "title": "Tastaturkurzbefehle",
+    "description": "Kurzbefehle aus einer einzelnen Taste pausieren, während du in einem Textfeld schreibst.",
+    "groups": {
+      "general": "Allgemein",
+      "navigation": "Navigation",
+      "view": "Darstellung"
+    },
+    "items": {
+      "commandPalette": "Befehlspalette öffnen",
+      "settings": "Einstellungen öffnen",
+      "shortcuts": "Tastaturkurzbefehle anzeigen",
+      "toggleSidebar": "Seitenleiste ein- oder ausblenden",
+      "goInbox": "Zum Posteingang",
+      "goChat": "Zum Chat",
+      "goProjects": "Zu den Projekten",
+      "goAgents": "Zu den Agenten",
+      "goSettings": "Zu den Einstellungen"
+    }
+  },
+  "Settings": {
+    "title": "Einstellungen",
+    "appearance": {
+      "heading": "Erscheinungsbild",
+      "label": "Modus",
+      "description": "„System“ folgt deinem Gerät und wechselt automatisch.",
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "accent": {
+      "label": "Akzentfarbe",
+      "description": "Für Tasten, Auswahl und Symbole in der Seitenleiste.",
+      "blue": "Blau",
+      "purple": "Lila",
+      "pink": "Pink",
+      "red": "Rot",
+      "orange": "Orange",
+      "green": "Grün",
+      "graphite": "Graphit"
+    },
+    "language": {
+      "heading": "Allgemein",
+      "label": "Sprache",
+      "description": "„Automatisch“ verwendet die bevorzugte Sprache deines Browsers.",
+      "auto": "Automatisch",
+      "en": "English",
+      "de": "Deutsch"
+    },
+    "storageNote": "Diese Einstellungen werden nur in diesem Browser gespeichert. Sobald es Konten gibt (Phase 2), wandern sie in dein Konto und werden zwischen Geräten synchronisiert."
+  },
+  "Unavailable": {
+    "roadmap": "Roadmap ansehen",
+    "openSettings": "Einstellungen öffnen",
+    "inbox": {
+      "title": "E-Mail ist noch nicht verfügbar",
+      "description": "Der gemeinsame Posteingang für Gmail-, iCloud-, Outlook- und IMAP-Konten entsteht in Phase 3. Diese Version verbindet sich mit keinem E-Mail-Konto und liest keine E-Mails."
+    },
+    "chat": {
+      "title": "Chat ist noch nicht verfügbar",
+      "description": "Der Chat mit KI-Anbietern deiner Wahl – lokale Modelle über Ollama oder LM Studio oder deine eigenen API-Schlüssel – folgt in Phase 4. Diese Version kontaktiert keinen KI-Dienst."
+    },
+    "projects": {
+      "title": "Projekte sind noch nicht verfügbar",
+      "description": "Projekte mit Aufgaben, Dokumenten, Notizen und verknüpften Unterhaltungen sind für Phase 7 geplant."
+    },
+    "agents": {
+      "title": "Agenten sind noch nicht verfügbar",
+      "description": "Eine Live-Ansicht deiner Herdr-Workspaces und Coding-Agenten wie Claude Code und Codex – zunächst nur lesend – ist für Phase 7 geplant. Sie verbindet sich über den lokalen Companion und führt nie Befehle aus der Ferne aus."
+    }
+  },
+  "Roadmap": {
+    "status": {
+      "done": "Fertig",
+      "inProgress": "In Arbeit",
+      "planned": "Geplant"
+    },
+    "phases": {
+      "foundation": {
+        "title": "Fundament",
+        "description": "Monorepo, Designsystem, App-Gerüst, Befehlspalette, CI, Secret-Scanning und Deployment."
+      },
+      "accounts": {
+        "title": "Konten und Einrichtung",
+        "description": "Registrierung, Trennung pro Nutzer mit Row Level Security, synchronisierte Einstellungen und Einrichtungsassistent."
+      },
+      "mail": {
+        "title": "Gemeinsamer Posteingang",
+        "description": "Gmail-, iCloud-, Outlook- und IMAP/SMTP-Konten in einem dreispaltigen Posteingang."
+      },
+      "assistant": {
+        "title": "KI-Arbeitsbereich",
+        "description": "Streaming-Chat mit Anbietern, die du selbst verbindest – lokal oder in der Cloud."
+      },
+      "connect": {
+        "title": "Connect-Companion",
+        "description": "Eine kleine Desktop-App, die Ollama und LM Studio auf deinem Computer anbindet, ohne Ports zu öffnen."
+      },
+      "smartMail": {
+        "title": "Intelligente E-Mail",
+        "description": "Optionale Kategorien, Zusammenfassungen, Antwortentwürfe und Fristerkennung mit der KI deiner Wahl."
+      },
+      "projects": {
+        "title": "Projekte und Agenten",
+        "description": "Projekte, Aufgaben, Dokumente, regelbasierte Automatisierungen und Live-Status von Herdr-Agenten."
+      },
+      "hardening": {
+        "title": "Absicherung und Start",
+        "description": "Sicherheits- und Isolationstests, Performance-Budgets und eine öffentliche Demo mit synthetischen Daten."
+      }
+    }
+  },
+  "Landing": {
+    "nav": {
+      "principles": "Prinzipien",
+      "roadmap": "Roadmap",
+      "openApp": "App öffnen"
+    },
+    "status": "In Entwicklung – {done} von {total} Phasen abgeschlossen",
+    "headline": "E-Mail, KI und deine Projekte in einem ruhigen Fenster.",
+    "lede": "Ein quelloffener persönlicher Arbeitsbereich. Verbinde deine eigenen E-Mail-Konten und die KI, der du vertraust – auch Modelle auf deinem eigenen Computer – und arbeite mit der Tastatur.",
+    "primaryCta": "App-Vorschau öffnen",
+    "secondaryCta": "Zur Roadmap",
+    "previewNote": "Die Vorschau zeigt das App-Gerüst und die Einstellungen. E-Mail, Chat und Projekte folgen in späteren Phasen.",
+    "principles": {
+      "heading": "Prinzipien",
+      "intro": "Die Regeln, nach denen dieses Projekt gebaut wird. Was davon schon funktioniert, zeigt die Roadmap.",
+      "privacy": {
+        "title": "Privat von Grund auf",
+        "description": "Die KI liest deine E-Mails erst, wenn du es einschaltest. Empfangene E-Mails gelten als nicht vertrauenswürdige Daten und lösen nie selbst Aktionen aus."
+      },
+      "local": {
+        "title": "Lokale KI gleichberechtigt",
+        "description": "Nutze Modelle in Ollama oder LM Studio auf deinem eigenen Computer. Der Companion bindet sie an, ohne Ports an deinem Router zu öffnen."
+      },
+      "open": {
+        "title": "Offen und selbst hostbar",
+        "description": "MIT-lizenziert und dokumentiert – so kannst du eine eigene Instanz mit eigener Datenbank betreiben, statt einer fremden vertrauen zu müssen."
+      }
+    },
+    "roadmap": {
+      "heading": "Roadmap",
+      "intro": "Offen entwickelt, eine Phase nach der anderen. Nichts erscheint als funktionsfähig, bevor es das ist."
+    },
+    "footer": {
+      "license": "Open Source unter der MIT-Lizenz.",
+      "repository": "Quellcode"
+    }
+  },
+  "NotFound": {
+    "title": "Seite nicht gefunden",
+    "description": "Vielleicht ist die Adresse falsch geschrieben oder die Seite wurde verschoben.",
+    "home": "Zur Startseite"
+  }
+}

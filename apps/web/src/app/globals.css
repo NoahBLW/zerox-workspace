@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@repo/ui/styles.css";
+
+/* Workspace packages live under node_modules (symlinked), which Tailwind skips by default. */
+@source "../../../../packages/ui/src";
+
+/* ------------------------------------------------------------------------- */
+/* App shell layout                                                          */
+/* ------------------------------------------------------------------------- */
+
+/* Two columns: sidebar (width from the preferences script / store) and content.
+   Collapsing animates the column; the sidebar's own content keeps its width and
+   is clipped, so nothing reflows mid-animation. */
+.shell {
+  display: grid;
+  grid-template-columns: var(--zx-sidebar-width, 240px) minmax(0, 1fr);
+  height: 100dvh;
+  transition: grid-template-columns 220ms var(--ease-out-quick);
+}
+
+.shell-sidebar {
+  min-width: 0;
+  overflow: hidden;
+  visibility: visible;
+  transition: visibility 220ms;
+}
+
+:root[data-sidebar="collapsed"] .shell {
+  grid-template-columns: 0px minmax(0, 1fr);
+}
+
+:root[data-sidebar="collapsed"] .shell-sidebar {
+  visibility: hidden;
+}
+
+:root[data-resizing] .shell {
+  transition: none;
+  cursor: col-resize;
+  user-select: none;
+}
+
+@media (max-width: 767px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shell-sidebar {
+    display: none;
+  }
+}
