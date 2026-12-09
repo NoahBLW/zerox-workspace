@@ -15,7 +15,7 @@ flowchart LR
   subgraph Cloud["Hosting (Vercel, or your own server)"]
     Web["Next.js app<br/>apps/web"]
   end
-  subgraph Data["Supabase (planned, phase 2)"]
+  subgraph Data["Supabase"]
     Auth["Auth"]
     DB["Postgres + Row Level Security"]
     RT["Realtime channels"]
@@ -62,15 +62,23 @@ The internal scope `@repo/*` is deliberately neutral: renaming the product does 
 ### Rendering and routing
 
 - **App Router, Server Components by default.** Pages render on the server; only interactive parts (shell, palette, settings controls) are Client Components.
-- **Static per locale.** Every page is pre-rendered at build time once per language (`generateStaticParams`). In phase 1 nothing depends on the request, so all pages are static HTML served from the CDN.
+- **Static where possible, dynamic where personal.** The landing page and pages without personal content (sign-up, forgot password) are pre-rendered once per language and served from the CDN. Everything behind sign-in (`/app`, `/setup`) is rendered per request, because it shows the person's own data.
 - **Locale without URL prefix.** URLs are `/app/inbox`, not `/de/app/inbox`. The Next.js 16 _proxy_ (formerly middleware, [`src/proxy.ts`](../apps/web/src/proxy.ts)) reads the `NEXT_LOCALE` cookie — or the browser's `Accept-Language` when no explicit choice exists — and rewrites internally to `/[locale]/…`. The cookie is only set when someone picks a language in Settings, so "Automatic" stays automatic.
 - **Translations** use next-intl with typed keys (`messages/en.json` is the type source). Only the app layout ships translations to the browser; the landing page renders on the server and loads no i18n client code.
 
 ### Preferences without flicker
 
-Theme, accent color and sidebar state are stored in `localStorage` until accounts exist. A small inline script in `<head>` ([`preferences-script.ts`](../apps/web/src/lib/preferences-script.ts)) applies them to `<html>` _before the first paint_, so there is no flash of the wrong theme and no layout shift when the sidebar width is restored. After hydration a tiny external store ([`client-preferences.ts`](../apps/web/src/lib/client-preferences.ts)) exposes the values to React through `useSyncExternalStore` and keeps tabs and the OS appearance in sync.
+Theme, accent color and sidebar state live in `localStorage` on each device. A small inline script in `<head>` ([`preferences-script.ts`](../apps/web/src/lib/preferences-script.ts)) applies them to `<html>` _before the first paint_, so there is no flash of the wrong theme and no layout shift when the sidebar width is restored. After hydration a tiny external store ([`client-preferences.ts`](../apps/web/src/lib/client-preferences.ts)) exposes the values to React through `useSyncExternalStore`, keeps tabs and the OS appearance in sync, and re-applies them after navigations in case React re-rendered `<html>`.
 
 Values read from storage are untrusted: every read goes through a parser in `packages/core/src/preferences.ts` that falls back to a default instead of throwing.
+
+**Sync with the account.** Theme, accent and language are also stored in the profile, so they follow the person across devices ([`preferences-bridge.tsx`](../apps/web/src/components/preferences-bridge.tsx)). Two writers (device and account) need a rule for who wins on page load:
+
+1. A change made on this device that the server has not confirmed (offline, interrupted by a reload) is marked _pending_; the device wins and the save is retried.
+2. Each confirmed save returns the profile's server timestamp. If the page was rendered from an older profile — e.g. it was requested while that save was still in flight — the device keeps its values.
+3. Otherwise the account wins, so a new device looks like the others.
+
+Both timestamps come from the database clock, so device clock skew cannot reorder changes. The sidebar width stays per device on purpose: screens differ.
 
 ### Keyboard
 
@@ -78,15 +86,40 @@ All shortcuts live in one table ([`packages/core/src/shortcuts.ts`](../packages/
 
 ### Security baseline
 
-Every response carries a Content-Security-Policy (`default-src 'self'`, no framing, no plugins, no eval), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS ([`next.config.ts`](../apps/web/next.config.ts)). Inline scripts are currently allowed because phase 1 serves only static pages; with authenticated, dynamic routes (phase 2) the policy moves to per-request nonces.
+Every response carries `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options` and HSTS ([`next.config.ts`](../apps/web/next.config.ts)) and a Content-Security-Policy built per request by the proxy ([`csp.ts`](../apps/web/src/lib/csp.ts)):
 
-## Data and accounts (planned, phase 2)
+- **Signed-in pages** get a fresh nonce per request: only scripts carrying it (Next.js stamps it onto its own) or the known SHA-256 hash of the preferences script run; `'strict-dynamic'` lets those load the app's code chunks. Injected markup cannot execute script.
+- **Pre-rendered pages** (landing, sign-up) cannot carry a per-request nonce; they allow inline scripts but nothing from other origins, no eval, no framing.
+- **API responses** get `default-src 'none'`.
 
-- **Supabase Auth** for sign-up and sessions (`@supabase/ssr`, cookie-based, refreshed in the proxy).
-- **Tenant isolation in the database.** Every table carries `user_id`; Row Level Security policies restrict every row to `auth.uid()`. Server code additionally checks ownership, so isolation does not depend on a single layer. Automated tests sign in as two users and assert that neither can read or change the other's rows.
-- **Secrets at rest.** OAuth refresh tokens, app-specific passwords and API keys are encrypted with an application key before they are stored (envelope encryption; the key never reaches the browser bundle).
-- **Export and deletion** are product features: a user can download all their data and delete their account, which removes every row and revokes stored tokens.
-- **Zod** validates every input that crosses into the server (route handlers, server actions, webhook payloads). Client-only preference parsing uses tiny hand-written guards instead, to keep ~30 KiB of schema library out of every page.
+Server Actions are protected against cross-site requests by Next.js' origin check; the data export only answers same-origin requests (`Sec-Fetch-Site`).
+
+## Accounts and data
+
+**Authentication** uses Supabase Auth with e-mail and password ([`(auth)/actions.ts`](<../apps/web/src/app/[locale]/(auth)/actions.ts>)). Sessions live in HTTP-only cookies (`@supabase/ssr`); the browser never talks to Supabase directly, so no Supabase key is part of any client bundle. E-mail links (confirmation, password reset) land on [`/api/auth/confirm`](../apps/web/src/app/api/auth/confirm/route.ts), which supports both Supabase link formats.
+
+**Two gates for every protected page:**
+
+1. The proxy refreshes the session cookie and verifies the token (`getClaims`, signature check). Signed-out visitors are redirected to sign-in with a return path; the return path is validated against open redirects ([`safeNextPath`](../apps/web/src/lib/auth-paths.ts)).
+2. Every page, Server Action and Route Handler checks the session again on the server ([`server/auth.ts`](../apps/web/src/lib/server/auth.ts)). Sensitive operations (account deletion) re-check against the auth server and require the password.
+
+**Tenant isolation in the database.** The tenant is the account. Every table is protected by Row Level Security with policies on `(select auth.uid())`; on top of that, privileges are least-privilege: anonymous visitors have none, signed-in users may only `select` and `update` specific columns of their own profile. Profiles are created by a trigger and removed by cascade, so clients never insert or delete. Internal tables (rate limits) live in a `private` schema that the Data API does not expose. A migration revokes Supabase's default grants for everything created later, so a new table is closed until a migration opens exactly what it needs.
+
+Verified by tests, not assumed:
+
+- [`supabase/tests/database/security.test.sql`](../supabase/tests/database/security.test.sql) (pgTAP): RLS on every public table, no anonymous grants, no access to `private`, protected columns.
+- [`tests/db/isolation.test.ts`](../tests/db/isolation.test.ts): two real accounts try to read, change, insert and delete each other's rows through the public API — every attempt must fail; also checks that the data export covers every exposed table.
+- E2E tests cover sign-up with the real confirmation e-mail, setup, sign-in errors, open-redirect attempts, password reset, export and deletion.
+
+**Rate limiting.** Supabase Auth rate-limits sign-in, sign-up and e-mails. App operations (profile writes, export, account deletion) use a per-account counter in the database ([`consume_rate_limit`](../supabase/migrations/20261209190200_rate_limits.sql)), because serverless functions share no memory.
+
+**Validation.** Zod validates every input that reaches the server ([`validation.ts`](../apps/web/src/lib/validation.ts)) and returns translation keys, never free text. Client-only preference parsing uses tiny hand-written guards to keep the schema library out of every page.
+
+**Export and deletion** are features. The export returns everything stored for the account as JSON; deletion asks for the password, removes the auth user (which cascades to all rows) and confirms completion on a dedicated page. A still-valid token of a deleted account is ended cleanly instead of failing.
+
+**Planned (phase 3):** integration credentials (OAuth refresh tokens, app-specific passwords, API keys) are encrypted with an application key before they are stored and never reach the browser.
+
+**Sign-up policy.** `SIGNUP_MODE=allowlist` limits sign-up to listed addresses. It exists because Supabase's built-in mail service delivers only to the project's own team; without a custom SMTP server, strangers could sign up but never receive their confirmation e-mail.
 
 ## Mail and background work (planned, phases 3 and 6)
 
@@ -117,12 +150,16 @@ Read-only first: workspaces, tabs and panes, detected agents (Claude Code, Codex
 
 ## Decisions and trade-offs
 
-| Decision                                   | Why                                                                                                                 | Trade-off                                                                                                         |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| npm workspaces, no Turborepo               | Zero extra tooling for contributors; Node ≥ 25 no longer ships Corepack, so pnpm would be an extra install          | No task caching yet; can be added without restructuring                                                           |
-| TypeScript 6.0, not 7.0                    | typescript-eslint supports TypeScript < 6.1; type-aware linting matters more than the native compiler's speed today | Revisit when typescript-eslint supports TS 7                                                                      |
-| ESLint 10 with `eslint-plugin-jsx-a11y-x`  | ESLint 9 is end-of-life; the original jsx-a11y plugin does not support ESLint 10, the eslint-community fork does    | A young fork; covered by axe-core tests in E2E as a second net                                                    |
-| Explicit Light/Dark setting                | People often share one browser across contexts; the requirement asks for it                                         | Apple advises against app-level appearance settings, so "System" is the default and the override sits in Settings |
-| Locale without URL prefix                  | Clean URLs for an app; static rendering kept via proxy rewrite                                                      | Search engines see one URL per page; acceptable for an app, revisited for the marketing site if needed            |
-| Inter only as a fallback font              | Native system fonts on Apple and Windows; Inter where Linux has no reliable UI font                                 | Typography differs slightly between platforms, by design                                                          |
-| Hand-written guards for client preferences | Keeps Zod out of the client bundle (~30 KiB gzip)                                                                   | Two validation styles; Zod remains the rule at server boundaries                                                  |
+| Decision                                       | Why                                                                                                                 | Trade-off                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| npm workspaces, no Turborepo                   | Zero extra tooling for contributors; Node ≥ 25 no longer ships Corepack, so pnpm would be an extra install          | No task caching yet; can be added without restructuring                                                           |
+| TypeScript 6.0, not 7.0                        | typescript-eslint supports TypeScript < 6.1; type-aware linting matters more than the native compiler's speed today | Revisit when typescript-eslint supports TS 7                                                                      |
+| ESLint 10 with `eslint-plugin-jsx-a11y-x`      | ESLint 9 is end-of-life; the original jsx-a11y plugin does not support ESLint 10, the eslint-community fork does    | A young fork; covered by axe-core tests in E2E as a second net                                                    |
+| Explicit Light/Dark setting                    | People often share one browser across contexts; the requirement asks for it                                         | Apple advises against app-level appearance settings, so "System" is the default and the override sits in Settings |
+| Locale without URL prefix                      | Clean URLs for an app; static rendering kept via proxy rewrite                                                      | Search engines see one URL per page; acceptable for an app, revisited for the marketing site if needed            |
+| Inter only as a fallback font                  | Native system fonts on Apple and Windows; Inter where Linux has no reliable UI font                                 | Typography differs slightly between platforms, by design                                                          |
+| Hand-written guards for client preferences     | Keeps Zod out of the client bundle (~30 KiB gzip)                                                                   | Two validation styles; Zod remains the rule at server boundaries                                                  |
+| The tenant is the account (no workspace table) | One person, one workspace — the product's model; every table keys on `user_id` and RLS stays simple and auditable   | Shared workspaces would need a membership table and a migration of policies                                       |
+| The browser never talks to Supabase            | No Supabase key in client bundles, one place (the server) to validate input and enforce rate limits                 | Realtime features (phase 5) will need a narrowly scoped client channel                                            |
+| Nonce CSP only for per-request pages           | Static pages cannot carry a per-request nonce; keeping them static keeps them fast                                  | Static pages allow inline scripts; they render no user data                                                       |
+| Password re-entry before account deletion      | An unattended signed-in browser must not be enough to destroy an account                                            | One more step for the person deleting                                                                             |

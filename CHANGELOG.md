@@ -4,6 +4,20 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.2.0] — Phase 2: Accounts and setup
+
+### Added
+
+- Accounts with Supabase Auth: sign-up with e-mail confirmation, sign-in, sign-out, password reset; actionable error messages in German and English; open-redirect-safe return paths.
+- Database schema with Row Level Security and least-privilege grants: profiles (created by trigger, removed by cascade), per-account rate limits in a non-exposed schema, secure default privileges for future tables.
+- Setup assistant: name and workspace name, appearance and language, data summary; skippable and shown once.
+- Settings: account (name, workspace name, sign out), data export as JSON, account deletion with password confirmation and a completion page.
+- Appearance, accent and language sync with the account across devices, with conflict handling for unsaved and in-flight changes.
+- Per-request nonce Content-Security-Policy for signed-in pages; strict CSP for API responses.
+- Optional sign-up allowlist (`SIGNUP_MODE=allowlist`).
+- Tests: pgTAP security checks, two-account isolation tests through the public API, E2E for the full account lifecycle with real confirmation e-mails (local Mailpit).
+- Local development stack (`npm run db:start`, `db:env`, `db:reset`, `db:types`) and generated database types in `packages/types`.
+
 ## [0.1.0] — 2026-12-09 — Phase 1: Foundation
 
 ### Added

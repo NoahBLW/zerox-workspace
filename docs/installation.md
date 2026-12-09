@@ -4,12 +4,14 @@ This guide sets up a local development environment. To run your own production i
 
 ## Requirements
 
-| Tool     | Version                        | Why                                                               |
-| -------- | ------------------------------ | ----------------------------------------------------------------- |
-| Node.js  | 24 or newer (`.nvmrc` pins 26) | Runtime and build                                                 |
-| npm      | bundled with Node              | Workspaces and scripts                                            |
-| git      | any recent                     | Source control and hooks                                          |
-| gitleaks | 8.x                            | Secret scanning in the git hooks — commits are blocked without it |
+| Tool         | Version                        | Why                                                               |
+| ------------ | ------------------------------ | ----------------------------------------------------------------- |
+| Node.js      | 24 or newer (`.nvmrc` pins 26) | Runtime and build                                                 |
+| npm          | bundled with Node              | Workspaces and scripts                                            |
+| git          | any recent                     | Source control and hooks                                          |
+| gitleaks     | 8.x                            | Secret scanning in the git hooks — commits are blocked without it |
+| Docker       | any recent                     | Runs the local Supabase stack                                     |
+| Supabase CLI | 3.x                            | Local database, migrations, type generation                       |
 
 Install gitleaks from its [releases](https://github.com/gitleaks/gitleaks/releases) (verify the checksum) or your package manager (`brew install gitleaks`, `pacman -S gitleaks`, `scoop install gitleaks`).
 
@@ -19,9 +21,12 @@ Install gitleaks from its [releases](https://github.com/gitleaks/gitleaks/releas
 git clone <repository-url> zerox-workspace
 cd zerox-workspace
 npm install
-cp .env.example apps/web/.env.local
+npm run db:start      # local Supabase in Docker; applies supabase/migrations
+npm run db:env        # writes apps/web/.env.local for the local stack
 npm run dev
 ```
+
+Sign-up e-mails are caught locally by Mailpit: <http://127.0.0.1:54324>. After changing the schema, run `npm run db:reset` (re-applies migrations) and `npm run db:types` (regenerates `packages/types/src/database.ts`).
 
 `npm install` runs `scripts/install-git-hooks.mjs`, which points git at `.githooks/`. Check it with `git config core.hooksPath` (expected: `.githooks`).
 
@@ -45,8 +50,9 @@ Add personal terms (your real name, personal addresses) to `.git/info/private-de
 
 ```bash
 npm test                                   # unit tests
+npm run test:db                            # database security + isolation (needs db:start)
 npx playwright install chromium --only-shell   # once, from apps/web
-npm run test:e2e                           # builds the app, then runs browser tests
+npm run test:e2e                           # builds the app, then runs browser tests (needs db:start)
 ```
 
 ## Troubleshooting

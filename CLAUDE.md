@@ -36,7 +36,16 @@ Do not build UI that pretends to work. A module is shown as available only when 
 - Icon-only controls use `IconButton` (label is required). Keyboard access and visible focus everywhere.
 - Avoid generic "AI slop": no gradients, neon, oversized radii, decorative glass, dashboard-card grids or stock illustrations.
 
-## 4. Code conventions
+## 4. Database
+
+- Every new table: Row Level Security on, policies on `(select auth.uid())`, explicit least-privilege grants (default grants are revoked). Internal tables go to the `private` schema.
+- Every user-owned table must be added to the data export (`apps/web/src/lib/export-tables.ts` and the export route); `tests/db/isolation.test.ts` fails otherwise.
+- Add isolation tests for every new table (read, update, insert, delete across two accounts).
+- Schema changes only via new files in `supabase/migrations/`; then `npm run db:reset && npm run db:types`.
+- Never use the secret key for normal queries; it bypasses RLS. Server code acts as the signed-in user.
+- Tests run only against the local stack; the helpers refuse non-local URLs.
+
+## 5. Code conventions
 
 - TypeScript strict; ESLint (type-aware) and Prettier must pass with zero warnings.
 - Server Components by default; `"use client"` only for interaction.
@@ -47,21 +56,23 @@ Do not build UI that pretends to work. A module is shown as available only when 
 - Validate all untrusted input at server boundaries with Zod (from phase 2). Received mail is untrusted data and must never trigger actions or agent instructions.
 - Next.js 16 differs from older versions (e.g. `proxy.ts` instead of `middleware.ts`, async `params`). Check `node_modules/next/dist/docs/` — see `apps/web/AGENTS.md`.
 
-## 5. Commands
+## 6. Commands
 
 ```bash
 npm run dev            # web app on :3000
 npm run check          # typecheck + lint + format check + unit tests + privacy check + build
+npm run db:start       # local Supabase (Docker); then npm run db:env
+npm run test:db        # pgTAP security checks + two-account isolation tests
 npm run test:e2e       # Playwright desktop + mobile, incl. axe accessibility checks
 npm run screenshots    # regenerate docs/screenshots (synthetic UI only)
 npm run secrets:scan   # gitleaks over history and working tree
 ```
 
-## 6. Definition of done for a phase
+## 7. Definition of done for a phase
 
 Typecheck · lint · build · unit and E2E tests · secret scan · HIG design review with the `apple-design` skill · browser test · docs updated (CHANGELOG, roadmap, performance numbers with test conditions) · focused, conventional commits. Never claim a metric that was not measured.
 
-## 7. Infrastructure
+## 8. Infrastructure
 
 - GitHub repository `zerox-workspace` (private until it can be published).
 - Vercel project `zerox-workspace` (root directory `apps/web`). Never touch other Vercel projects of the account.

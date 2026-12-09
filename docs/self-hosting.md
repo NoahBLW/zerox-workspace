@@ -2,7 +2,26 @@
 
 ZeroX Workspace is designed so that anyone can run an independent instance — with their own hosting, their own database and their own provider credentials — without depending on the maintainers' public deployment.
 
-> **Current state (phase 1):** the app has no accounts or database yet, so self-hosting means deploying the web app. The database, OAuth and companion steps below are added as the corresponding phases ship; each step will be marked with the version that introduces it.
+> **Current state (phase 2):** the web app with accounts. Mail, AI and companion steps are added as those phases ship.
+
+## 1. Database: Supabase
+
+Create a Supabase project (the free plan is enough), in a region close to your users.
+
+- **On Vercel:** Storage → Create Database → Supabase. Vercel creates the project and adds its connection variables to your Vercel project automatically.
+- **Elsewhere:** create the project on supabase.com and copy the URL and keys from Project Settings → API.
+
+Apply the schema from this repository:
+
+```bash
+supabase db push --db-url "postgresql://…"   # the project's direct connection string
+```
+
+Then, in the Supabase dashboard under Authentication:
+
+- **URL Configuration:** Site URL = your app URL; add `https://your-domain/**` to the redirect URLs.
+- **Email:** confirmations on. The built-in mail service only delivers to your own team members; to let anyone sign up, configure a custom SMTP server (Authentication → SMTP), or keep `SIGNUP_MODE=allowlist`.
+- **Passwords:** minimum length 8.
 
 ## Option A: Vercel (free Hobby plan works for personal use)
 
@@ -30,15 +49,19 @@ Run it behind a reverse proxy that terminates TLS (Caddy, nginx, Traefik). The a
 
 ## Environment
 
-| Variable               | Required    | Since | Purpose                                                                       |
-| ---------------------- | ----------- | ----- | ----------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL` | recommended | 0.1.0 | Public base URL for metadata. On Vercel it defaults to the production domain. |
+| Variable                   | Required    | Since | Purpose                                                                                        |
+| -------------------------- | ----------- | ----- | ---------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`     | recommended | 0.1.0 | Public base URL for metadata and e-mail links. On Vercel it defaults to the production domain. |
+| `SUPABASE_URL`             | yes         | 0.2.0 | Supabase project URL. `NEXT_PUBLIC_SUPABASE_URL` is accepted too.                              |
+| `SUPABASE_PUBLISHABLE_KEY` | yes         | 0.2.0 | Publishable (anon) key. `SUPABASE_ANON_KEY` is accepted too.                                   |
+| `SUPABASE_SECRET_KEY`      | yes         | 0.2.0 | Secret (service role) key, used only for account deletion. `SUPABASE_SERVICE_ROLE_KEY` works.  |
+| `SIGNUP_MODE`              | no          | 0.2.0 | `open` (default) or `allowlist`.                                                               |
+| `SIGNUP_ALLOWLIST`         | no          | 0.2.0 | Comma-separated addresses allowed to sign up in allowlist mode.                                |
 
 Server-side secrets (added in later phases) are never prefixed with `NEXT_PUBLIC_`, so they cannot end up in the browser bundle.
 
 ## Coming with later phases
 
-- **Phase 2:** create a Supabase project (free tier), run the migrations in `supabase/`, configure auth redirect URLs, set the Supabase URL/keys and the token-encryption key.
 - **Phase 3:** create your own Google Cloud OAuth client (Gmail API) and Microsoft Entra app registration (Graph), with your instance's redirect URLs. Google requires OAuth verification before a public app can request Gmail scopes for arbitrary users; a personal instance can stay in "testing" mode with listed test users.
 - **Phase 5:** point the Connect companion at your instance URL during pairing.
 

@@ -2,7 +2,7 @@
 
 An open-source personal workspace for mail, AI and software projects — keyboard-first, private by design, and self-hostable.
 
-> **Status: in development.** Phase 1 of 8 (foundation) is complete: design system, app shell, command palette, settings, CI, secret scanning and deployment. Live preview: <https://zerox-workspace.vercel.app>. Mail, AI chat, the desktop companion and projects follow in later phases — see the [roadmap](docs/roadmap.md). Nothing in the app is presented as working before it is.
+> **Status: in development.** Phase 1 of 8 (foundation) is complete and phase 2 (accounts) is built and tested: sign-up, strict per-account isolation in the database, setup assistant, settings sync, data export and account deletion. Live preview: <https://zerox-workspace.vercel.app>. Mail, AI chat, the desktop companion and projects follow in later phases — see the [roadmap](docs/roadmap.md). Nothing in the app is presented as working before it is.
 >
 > "ZeroX Workspace" is a working title. The product name lives in one file ([`packages/core/src/product.ts`](packages/core/src/product.ts)) so it can change before the public launch.
 
@@ -18,7 +18,10 @@ An open-source personal workspace for mail, AI and software projects — keyboar
 - **Connect**, a small desktop companion that links local AI and [Herdr](https://herdr.dev) coding agents to the web app without opening ports.
 - **Projects** with tasks, documents, notes, linked mail and live agent status.
 
-## What works today (phase 1)
+## What works today
+
+- Accounts: sign-up with e-mail confirmation, sign-in, password reset, setup assistant, data export and account deletion.
+- Strict per-account isolation enforced in the database (Row Level Security) and tested with two real accounts.
 
 - App shell modeled on macOS: resizable, collapsible sidebar; overlay sidebar on narrow windows; toolbar; skip link.
 - Command palette (<kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>) and full keyboard navigation (<kbd>G</kbd> then <kbd>I</kbd>, <kbd>?</kbd> for all shortcuts).
@@ -29,18 +32,19 @@ An open-source personal workspace for mail, AI and software projects — keyboar
 
 ## Tech stack
 
-Next.js 16 (App Router, React 19, React Compiler) · TypeScript 6 (strict) · Tailwind CSS 4 · Radix UI · Lucide · next-intl · Vitest · Playwright + axe-core · ESLint 10 · gitleaks.
-Planned: Supabase (Auth, Postgres with Row Level Security), TanStack Query, Zod at server boundaries, Tauri for the companion.
+Next.js 16 (App Router, React 19, React Compiler) · TypeScript 6 (strict) · Tailwind CSS 4 · Radix UI · Lucide · next-intl · Supabase (Auth, Postgres with Row Level Security) · Zod · Vitest · pgTAP · Playwright + axe-core · ESLint 10 · gitleaks.
+Planned: TanStack Query where client-side data fetching needs it, Tauri for the companion.
 
 ## Getting started
 
-Requirements: Node.js 24 or newer (see `.nvmrc`), npm, and [gitleaks](https://github.com/gitleaks/gitleaks#installing) for the git hooks.
+Requirements: Node.js 24 or newer (see `.nvmrc`), npm, Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-development) for the local database, and [gitleaks](https://github.com/gitleaks/gitleaks#installing) for the git hooks.
 
 ```bash
 git clone <repository-url> zerox-workspace
 cd zerox-workspace
 npm install          # also activates the git hooks in .githooks/
-cp .env.example apps/web/.env.local
+npm run db:start     # local Supabase in Docker
+npm run db:env       # writes apps/web/.env.local for it
 npm run dev          # http://localhost:3000
 ```
 
@@ -68,7 +72,7 @@ scripts/            Repository tooling (privacy gate, git hook installer)
 .githooks/          pre-commit and pre-push safety checks
 ```
 
-`apps/connect` (companion), `packages/integrations`, `packages/types` and `supabase/` are added in the phases that need them — see [architecture](docs/architecture.md#monorepo).
+Also `packages/types` (generated database types), `supabase/` (migrations, pgTAP tests) and `tests/db/` (isolation tests). `apps/connect` (companion) and `packages/integrations` are added in the phases that need them — see [architecture](docs/architecture.md#monorepo).
 
 ## Privacy
 
