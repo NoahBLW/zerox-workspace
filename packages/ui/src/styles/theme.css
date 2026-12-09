@@ -1,0 +1,420 @@
+/*
+ * ZeroX design tokens
+ * ---------------------------------------------------------------------------
+ * Colors are named by role, not by appearance, mirroring the macOS dynamic
+ * system colors (label, secondaryLabel, separator, controlAccent, …) so one
+ * name always means one thing (HIG › Color › Best practices).
+ *
+ * Every text/background pair is contrast-tested in src/tokens.test.ts against
+ * WCAG 2.2 AA (4.5:1) in light, dark and increased-contrast appearances.
+ * `--zx-label-tertiary` is the exception by design: it is only for disabled
+ * states and decorative glyphs, never for text people need to read.
+ *
+ * Structure (the test relies on it):
+ *   1. :root                      light appearance
+ *   2. :root.dark                 dark appearance
+ *   3. :root[data-accent=…]       accent colors, light then dark
+ *   4. @media (prefers-contrast: more)   increased contrast, last
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --zx-window: #f4f4f6;
+  --zx-sidebar: #f4f4f6;
+  --zx-content: #ffffff;
+  --zx-elevated: #ffffff;
+  --zx-elevated-translucent: rgb(255 255 255 / 0.88);
+  --zx-control: #ffffff;
+  --zx-hover: rgb(0 0 0 / 0.045);
+  --zx-pressed: rgb(0 0 0 / 0.085);
+  --zx-selected: #e8e8ed;
+  --zx-scrim: rgb(0 0 0 / 0.28);
+
+  /* Content */
+  --zx-label: #1d1d1f;
+  --zx-label-secondary: #5f5f64;
+  --zx-label-tertiary: #8e8e93;
+  --zx-separator: rgb(0 0 0 / 0.1);
+  --zx-separator-strong: rgb(0 0 0 / 0.17);
+
+  /* Accent (default: blue; see [data-accent] below) */
+  --zx-accent: #0a64d8;
+  --zx-accent-text: #0a64d8;
+  --zx-on-accent: #ffffff;
+
+  /* Signals */
+  --zx-danger: #c9252d;
+  --zx-danger-text: #c9252d;
+  --zx-success-text: #1b7a3b;
+  --zx-warning-text: #b04a08;
+
+  /* Accent swatches shown in Settings (always the swatch's own color) */
+  --zx-swatch-blue: #0a64d8;
+  --zx-swatch-purple: #8a3fcb;
+  --zx-swatch-pink: #c2255c;
+  --zx-swatch-red: #c9252d;
+  --zx-swatch-orange: #b04a08;
+  --zx-swatch-green: #1b7a3b;
+  --zx-swatch-graphite: #5b5b61;
+
+  /* Depth */
+  --zx-shadow-control: 0 0 0 0.5px rgb(0 0 0 / 0.18), 0 1px 1.5px rgb(0 0 0 / 0.07);
+  --zx-shadow-floating: 0 0 0 0.5px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.06), 0 12px 36px -8px rgb(0 0 0 / 0.22);
+
+  /* Derived */
+  --zx-focus-ring: color-mix(in srgb, var(--zx-accent) 55%, transparent);
+  --zx-text-selection: color-mix(in srgb, var(--zx-accent) 26%, transparent);
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --zx-window: #161618;
+  --zx-sidebar: #202022;
+  --zx-content: #1c1c1e;
+  --zx-elevated: #2c2c2e;
+  --zx-elevated-translucent: rgb(44 44 46 / 0.9);
+  --zx-control: #2c2c2e;
+  --zx-hover: rgb(255 255 255 / 0.06);
+  --zx-pressed: rgb(255 255 255 / 0.1);
+  --zx-selected: #3a3a3c;
+  --zx-scrim: rgb(0 0 0 / 0.5);
+
+  --zx-label: #ebebf0;
+  --zx-label-secondary: #aeaeb3;
+  --zx-label-tertiary: #6e6e73;
+  --zx-separator: rgb(255 255 255 / 0.09);
+  --zx-separator-strong: rgb(255 255 255 / 0.16);
+
+  --zx-accent: #1068d6;
+  --zx-accent-text: #5aa9ff;
+  --zx-on-accent: #ffffff;
+
+  --zx-danger: #c2333a;
+  --zx-danger-text: #ff8a80;
+  --zx-success-text: #5cd07a;
+  --zx-warning-text: #ffaa5c;
+
+  --zx-swatch-blue: #5aa9ff;
+  --zx-swatch-purple: #c69bff;
+  --zx-swatch-pink: #ff85b5;
+  --zx-swatch-red: #ff8a80;
+  --zx-swatch-orange: #ffaa5c;
+  --zx-swatch-green: #5cd07a;
+  --zx-swatch-graphite: #b8b8be;
+
+  --zx-shadow-control: 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 1px 1.5px rgb(0 0 0 / 0.3);
+  --zx-shadow-floating:
+    0 0 0 0.5px rgb(255 255 255 / 0.12), 0 2px 6px rgb(0 0 0 / 0.3), 0 16px 40px -8px rgb(0 0 0 / 0.6);
+}
+
+/* Accent colors — fills carry white text at ≥ 4.5:1, text variants read at ≥ 4.5:1 on every surface. */
+:root[data-accent="purple"] {
+  --zx-accent: #8a3fcb;
+  --zx-accent-text: #8a3fcb;
+}
+:root[data-accent="pink"] {
+  --zx-accent: #c2255c;
+  --zx-accent-text: #c2255c;
+}
+:root[data-accent="red"] {
+  --zx-accent: #c9252d;
+  --zx-accent-text: #c9252d;
+}
+:root[data-accent="orange"] {
+  --zx-accent: #b04a08;
+  --zx-accent-text: #b04a08;
+}
+:root[data-accent="green"] {
+  --zx-accent: #1b7a3b;
+  --zx-accent-text: #1b7a3b;
+}
+:root[data-accent="graphite"] {
+  --zx-accent: #5b5b61;
+  --zx-accent-text: #5b5b61;
+}
+
+:root.dark[data-accent="purple"] {
+  --zx-accent: #8746d1;
+  --zx-accent-text: #c69bff;
+}
+:root.dark[data-accent="pink"] {
+  --zx-accent: #bf2d62;
+  --zx-accent-text: #ff85b5;
+}
+:root.dark[data-accent="red"] {
+  --zx-accent: #c2333a;
+  --zx-accent-text: #ff8a80;
+}
+:root.dark[data-accent="orange"] {
+  --zx-accent: #a84a0e;
+  --zx-accent-text: #ffaa5c;
+}
+:root.dark[data-accent="green"] {
+  --zx-accent: #1e7a40;
+  --zx-accent-text: #5cd07a;
+}
+:root.dark[data-accent="graphite"] {
+  --zx-accent: #5b5b61;
+  --zx-accent-text: #b8b8be;
+}
+
+/* Increased contrast (HIG › Accessibility: provide a higher-contrast scheme). Keep this block last. */
+@media (prefers-contrast: more) {
+  :root {
+    --zx-label: #000000;
+    --zx-label-secondary: #4a4a4f;
+    --zx-label-tertiary: #6b6b70;
+    --zx-separator: rgb(0 0 0 / 0.32);
+    --zx-separator-strong: rgb(0 0 0 / 0.5);
+    --zx-hover: rgb(0 0 0 / 0.08);
+    --zx-selected: #dcdce2;
+  }
+
+  :root.dark {
+    --zx-label: #ffffff;
+    --zx-label-secondary: #c7c7cc;
+    --zx-label-tertiary: #98989d;
+    --zx-separator: rgb(255 255 255 / 0.3);
+    --zx-separator-strong: rgb(255 255 255 / 0.48);
+    --zx-hover: rgb(255 255 255 / 0.1);
+    --zx-selected: #48484a;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Tailwind theme                                                            */
+/* ------------------------------------------------------------------------- */
+
+@theme {
+  /* Only semantic colors exist; the default palette is removed on purpose. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Type scale adapted from the macOS built-in text styles (HIG › Typography),
+     in rem so it follows the browser's font-size setting. 13 px body, 11 px minimum. */
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.028em;
+  --text-display--font-weight: 700;
+  --text-large-title: 1.625rem;
+  --text-large-title--line-height: 2rem;
+  --text-large-title--letter-spacing: -0.014em;
+  --text-large-title--font-weight: 700;
+  --text-title-1: 1.375rem;
+  --text-title-1--line-height: 1.75rem;
+  --text-title-1--letter-spacing: -0.012em;
+  --text-title-1--font-weight: 700;
+  --text-title-2: 1.0625rem;
+  --text-title-2--line-height: 1.375rem;
+  --text-title-2--letter-spacing: -0.012em;
+  --text-title-2--font-weight: 600;
+  --text-title-3: 0.9375rem;
+  --text-title-3--line-height: 1.25rem;
+  --text-title-3--letter-spacing: -0.008em;
+  --text-title-3--font-weight: 600;
+  --text-lede: 1.1875rem;
+  --text-lede--line-height: 1.75rem;
+  --text-lede--letter-spacing: -0.01em;
+  --text-headline: 0.8125rem;
+  --text-headline--line-height: 1.125rem;
+  --text-headline--letter-spacing: -0.004em;
+  --text-headline--font-weight: 600;
+  --text-body: 0.8125rem;
+  --text-body--line-height: 1.125rem;
+  --text-body--letter-spacing: -0.004em;
+  --text-reading: 0.9375rem;
+  --text-reading--line-height: 1.5rem;
+  --text-reading--letter-spacing: -0.006em;
+  --text-callout: 0.75rem;
+  --text-callout--line-height: 1rem;
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 0.875rem;
+  --text-caption--letter-spacing: 0.004em;
+
+  /* Restrained radii: controls 6 px, menus 8 px, dialogs 12 px. */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* Motion: brief and purposeful (HIG › Motion). Reduced motion removes it below. */
+  --ease-out-quick: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-pop-in: zx-pop-in 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-fade-in: zx-fade-in 140ms ease-out;
+  --animate-fade-out: zx-fade-out 100ms ease-in;
+  --animate-slide-in-left: zx-slide-in-left 200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  @keyframes zx-pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+  }
+  @keyframes zx-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes zx-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes zx-slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+@theme inline {
+  --color-window: var(--zx-window);
+  --color-sidebar: var(--zx-sidebar);
+  --color-content: var(--zx-content);
+  --color-elevated: var(--zx-elevated);
+  --color-control: var(--zx-control);
+  --color-hover: var(--zx-hover);
+  --color-pressed: var(--zx-pressed);
+  --color-selected: var(--zx-selected);
+  --color-scrim: var(--zx-scrim);
+  --color-label: var(--zx-label);
+  --color-label-secondary: var(--zx-label-secondary);
+  --color-label-tertiary: var(--zx-label-tertiary);
+  --color-separator: var(--zx-separator);
+  --color-separator-strong: var(--zx-separator-strong);
+  --color-accent: var(--zx-accent);
+  --color-accent-text: var(--zx-accent-text);
+  --color-on-accent: var(--zx-on-accent);
+  --color-danger: var(--zx-danger);
+  --color-danger-text: var(--zx-danger-text);
+  --color-success-text: var(--zx-success-text);
+  --color-warning-text: var(--zx-warning-text);
+
+  --shadow-control: var(--zx-shadow-control);
+  --shadow-floating: var(--zx-shadow-floating);
+
+  /* System font on each platform (SF Pro on Apple devices, Segoe UI on Windows);
+     Inter only where no good system UI font exists. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", var(--font-inter, ui-sans-serif),
+    system-ui, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Base                                                                      */
+/* ------------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--zx-content);
+    color: var(--zx-label);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: var(--text-body--letter-spacing);
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--zx-separator);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--zx-focus-ring);
+    outline-offset: 1px;
+  }
+
+  ::selection {
+    background-color: var(--zx-text-selection);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Show only the shortcut glyphs for the current platform (set by the preferences script).
+   Deliberately unlayered: it must beat display utilities such as `inline-flex`. */
+:root[data-platform="mac"] [data-kbd-platform="other"],
+:root:not([data-platform="mac"]) [data-kbd-platform="mac"] {
+  display: none;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Interaction overlays                                                      */
+/* ------------------------------------------------------------------------- */
+
+/* Filled controls darken on hover/press, so on-accent text contrast only increases. */
+@utility press-darken {
+  &:hover {
+    background-image: linear-gradient(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.08));
+  }
+  &:active {
+    background-image: linear-gradient(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.16));
+  }
+}
+
+/* Neutral controls pick up the semantic hover/pressed fills. */
+@utility press-tint {
+  &:hover {
+    background-image: linear-gradient(var(--zx-hover), var(--zx-hover));
+  }
+  &:active {
+    background-image: linear-gradient(var(--zx-pressed), var(--zx-pressed));
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Materials                                                                 */
+/* ------------------------------------------------------------------------- */
+
+@layer components {
+  /* The floating functional layer (command palette, menus, popovers, tooltips) is the only
+     place that uses translucency (HIG › Materials: never in the content layer). */
+  .material-floating {
+    background-color: var(--zx-elevated);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .material-floating {
+      background-color: var(--zx-elevated-translucent);
+      -webkit-backdrop-filter: blur(24px) saturate(1.8);
+      backdrop-filter: blur(24px) saturate(1.8);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .material-floating {
+      background-color: var(--zx-elevated);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
