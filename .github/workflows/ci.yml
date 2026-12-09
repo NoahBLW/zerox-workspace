@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # manual runs from the Actions tab or `gh workflow run ci.yml`
 
 # Least privilege: CI only reads the repository.
 permissions:
