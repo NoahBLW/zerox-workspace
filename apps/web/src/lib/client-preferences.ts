@@ -13,6 +13,7 @@ import {
   type ThemePreference,
 } from "@repo/core/preferences";
 import { product, storageKey } from "@repo/core/product";
+import { detectPlatform } from "@repo/core/shortcuts";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -28,10 +29,66 @@ const KEYS = {
   theme: storageKey("theme"),
   accent: storageKey("accent"),
   sidebar: storageKey("sidebar"),
+  // Set while a change made on this device has not been saved to the account yet.
+  pending: storageKey("prefs-pending"),
+  // Server time of the last change this device saved to the account.
+  syncedAt: storageKey("prefs-synced-at"),
 } as const;
 
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
+
+export interface SyncedPreferences {
+  theme?: ThemePreference;
+  accent?: AccentColor;
+  locale?: "en" | "de" | "auto";
+}
+
+/**
+ * While signed in, the app shell registers a function that saves preference
+ * changes to the account, so they follow the person to other devices.
+ */
+type RemoteSync = (change: SyncedPreferences) => Promise<string | false>;
+let remoteSync: RemoteSync | null = null;
+
+export function setPreferenceSync(sync: RemoteSync | null) {
+  remoteSync = sync;
+}
+
+/**
+ * True when account values rendered at `accountUpdatedAt` are older than the
+ * last change this device saved — e.g. a page rendered while that save was
+ * still in flight. Such values must not overwrite the device.
+ */
+export function isAccountStale(accountUpdatedAt: string): boolean {
+  const savedAt = readRaw(KEYS.syncedAt);
+  return savedAt !== null && Date.parse(accountUpdatedAt) < Date.parse(savedAt);
+}
+
+export function hasPendingSync(): boolean {
+  return readRaw(KEYS.pending) === "1";
+}
+
+/**
+ * Saves a change to the account. Until the server confirms it, the change is
+ * marked pending, so a reload or a lost request cannot let older account
+ * values overwrite it; the next page load retries instead.
+ */
+export async function syncPreferences(change: SyncedPreferences): Promise<void> {
+  // Marked first: a change made before the sync is registered (e.g. a click React replays
+  // during hydration) is picked up by PreferencesBridge as soon as it mounts.
+  writeRaw(KEYS.pending, "1");
+  if (!remoteSync) return;
+  try {
+    const savedAt = await remoteSync(change);
+    if (savedAt !== false) {
+      writeRaw(KEYS.syncedAt, savedAt);
+      writeRaw(KEYS.pending, null);
+    }
+  } catch {
+    // Stays pending; retried on the next page load.
+  }
+}
 
 function readRaw(key: string): string | null {
   try {
@@ -71,10 +128,15 @@ export function applyTheme(preference: ThemePreference) {
   window.setTimeout(() => freeze.remove(), 0);
 }
 
-export function setThemePreference(preference: ThemePreference) {
+function storeTheme(preference: ThemePreference) {
   writeRaw(KEYS.theme, preference === DEFAULT_THEME ? null : preference);
   applyTheme(preference);
+}
+
+export function setThemePreference(preference: ThemePreference) {
+  storeTheme(preference);
   notify();
+  void syncPreferences({ theme: preference });
 }
 
 // --- Accent -------------------------------------------------------------------------------------
@@ -88,9 +150,25 @@ function applyAccent(accent: AccentColor) {
   else root().setAttribute("data-accent", accent);
 }
 
-export function setAccentColor(accent: AccentColor) {
+function storeAccent(accent: AccentColor) {
   writeRaw(KEYS.accent, accent === DEFAULT_ACCENT ? null : accent);
   applyAccent(accent);
+}
+
+export function setAccentColor(accent: AccentColor) {
+  storeAccent(accent);
+  notify();
+  void syncPreferences({ accent });
+}
+
+/**
+ * Applies preferences on this device only, without saving them to the account:
+ * for live previews (setup) and for adopting the account's values on load.
+ */
+export function applyPreview(change: { theme?: ThemePreference; accent?: AccentColor }) {
+  // Always apply to the page, even if storage already holds the value: the page may not reflect it yet.
+  if (change.theme) storeTheme(change.theme);
+  if (change.accent) storeAccent(change.accent);
   notify();
 }
 
@@ -122,6 +200,22 @@ export function setSidebarState(next: Partial<SidebarState>) {
 /** Live width while dragging: updates the CSS variable only, without storing or re-rendering. */
 export function previewSidebarWidth(width: number) {
   root().style.setProperty("--zx-sidebar-width", `${clampSidebarWidth(width)}px`);
+}
+
+/**
+ * Re-applies stored preferences to <html> if they are missing. React can
+ * replace the <html> element's attributes when it re-renders the root layout,
+ * which would drop what the preferences script set before the first paint.
+ */
+export function reapplyStoredPreferences() {
+  const html = root();
+  const theme = getThemePreference();
+  const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  if (html.classList.contains("dark") !== dark) html.classList.toggle("dark", dark);
+  html.style.colorScheme = dark ? "dark" : "light";
+  applyAccent(getAccentColor());
+  applySidebar(getSidebarState());
+  if (!html.hasAttribute("data-platform")) html.setAttribute("data-platform", detectPlatform(navigator));
 }
 
 // --- Subscriptions ------------------------------------------------------------------------------

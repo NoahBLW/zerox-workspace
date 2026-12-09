@@ -7,6 +7,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -17,8 +18,9 @@ import {
 } from "@repo/ui/dropdown-menu";
 import { Shortcut } from "@repo/ui/kbd";
 import { SidebarItem } from "@repo/ui/sidebar-item";
-import { ArrowUpRight, ChevronDown, Command, Keyboard, Monitor, Search, Settings } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Command, Keyboard, LogOut, Monitor, Search, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { signOutAction } from "@/app/[locale]/(auth)/actions";
 import { ProductMark } from "@/components/product-mark";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { setThemePreference, useThemePreference } from "@/lib/client-preferences";
@@ -82,7 +84,7 @@ function MainMenu() {
   const t = useTranslations();
   const router = useRouter();
   const keys = useShortcutKeys();
-  const { openCommandPalette, openShortcuts } = useShell();
+  const { openCommandPalette, openShortcuts, account } = useShell();
   const theme = useThemePreference();
 
   return (
@@ -90,11 +92,16 @@ function MainMenu() {
       <DropdownMenuTrigger className="flex h-8 min-w-0 cursor-default items-center gap-2 rounded-sm px-1.5 text-headline text-label hover:bg-hover data-[state=open]:bg-pressed">
         <ProductMark className="size-5 shrink-0 text-accent" />
         {/* Accessible name keeps the visible text first (WCAG 2.5.3): "ZeroX Workspace, main menu". */}
-        <span className="truncate">{product.name}</span>
+        <span className="truncate">{account.workspaceName}</span>
         <span className="sr-only">, {t("Shell.mainMenu")}</span>
         <ChevronDown aria-hidden className="size-3.5 shrink-0 text-label-secondary" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-60">
+      <DropdownMenuContent align="start" className="w-64">
+        <DropdownMenuLabel className="font-normal">
+          <span className="block truncate text-body font-medium text-label">{account.displayName ?? product.name}</span>
+          <span className="block truncate">{account.email}</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           icon={<Settings aria-hidden />}
           trailing={<Shortcut keys={keys("settings")} className="text-inherit" keyClassName="px-0 shadow-none" />}
@@ -132,6 +139,9 @@ function MainMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem icon={<ArrowUpRight aria-hidden />} onSelect={() => router.push("/")}>
           {t("Shell.menu.website")}
+        </DropdownMenuItem>
+        <DropdownMenuItem icon={<LogOut aria-hidden />} onSelect={() => void signOutAction()}>
+          {t("Shell.menu.signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

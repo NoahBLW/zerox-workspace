@@ -2,10 +2,17 @@
 
 import { createContext, useContext } from "react";
 
+export interface ShellAccount {
+  email: string;
+  displayName: string | null;
+  workspaceName: string;
+}
+
 export interface ShellActions {
   toggleSidebar: () => void;
   openCommandPalette: () => void;
   openShortcuts: () => void;
+  account: ShellAccount;
 }
 
 export const ShellContext = createContext<ShellActions | null>(null);

@@ -128,7 +128,7 @@ export function CommandMenu({
             key={choice}
             value={`language ${choice} ${t(`Palette.commands.${LOCALE_COMMANDS[choice]}`)}`}
             icon={<Globe aria-hidden />}
-            onSelect={perform(() => setLocaleChoice(choice))}
+            onSelect={perform(() => void setLocaleChoice(choice))}
           >
             <span className="flex items-center justify-between gap-2">
               {t(`Palette.commands.${LOCALE_COMMANDS[choice]}`)}

@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 // Set PLAYWRIGHT_BASE_URL to run the suites against a deployment instead of a local build.
+// Against a deployment only the public, read-only tests run (tagged @public): the others
+// create and delete synthetic accounts and require the local Supabase stack.
 const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL;
 
 /**
@@ -15,6 +17,7 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
+  ...(externalBaseURL ? { grep: /@public/ } : {}),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {

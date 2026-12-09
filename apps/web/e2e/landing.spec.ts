@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectNoA11yViolations } from "./axe";
 
-test.describe("landing page", () => {
+test.describe("landing page @public", () => {
   test("states what the product is and how far it is", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle("ZeroX Workspace");
@@ -11,10 +11,13 @@ test.describe("landing page", () => {
     await expect(page.locator("#roadmap ol > li")).toHaveCount(8);
   });
 
-  test("links into the app preview", async ({ page }) => {
+  test("leads to sign-up and sign-in", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Open the App Preview" }).click();
-    await expect(page).toHaveURL(/\/app\/inbox$/);
+    await page.getByRole("link", { name: "Create an Account" }).click();
+    await expect(page).toHaveURL(/\/sign-up$/);
+    await page.goto("/");
+    await page.getByRole("banner").getByRole("link", { name: "Sign In" }).click();
+    await expect(page).toHaveURL(/\/sign-in$/);
   });
 
   for (const colorScheme of ["light", "dark"] as const) {
@@ -36,7 +39,7 @@ test.describe("landing page", () => {
   });
 });
 
-test.describe("language detection", () => {
+test.describe("language detection @public", () => {
   test.use({ locale: "de-DE" });
 
   test("serves German to German browsers without setting a cookie", async ({ page, context }) => {

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/fixtures";
 
 test.describe("narrow windows", () => {
   test("turns the sidebar into an overlay", async ({ page }) => {

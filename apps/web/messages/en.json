@@ -35,7 +35,8 @@
       "commandPalette": "Command Palette",
       "shortcuts": "Keyboard Shortcuts",
       "appearance": "Appearance",
-      "website": "Back to Website"
+      "website": "Back to Website",
+      "signOut": "Sign Out"
     }
   },
   "Palette": {
@@ -117,7 +118,39 @@
       "en": "English",
       "de": "Deutsch"
     },
-    "storageNote": "These settings are saved in this browser only. When accounts arrive in phase 2, they move to your account and sync across devices."
+    "notices": {
+      "passwordUpdated": "Password updated. Use the new password the next time you sign in."
+    },
+    "account": {
+      "heading": "Account",
+      "email": "Email",
+      "signOut": "Sign Out",
+      "displayName": "Name",
+      "workspaceName": "Workspace name",
+      "save": "Save Changes",
+      "saved": "Changes saved."
+    },
+    "privacy": {
+      "heading": "Privacy and Data",
+      "footer": "Your data is stored in this instance's database and is visible only to your account.",
+      "export": {
+        "label": "Download your data",
+        "description": "A JSON file with everything stored for this account.",
+        "action": "Download"
+      },
+      "delete": {
+        "label": "Delete account",
+        "description": "Removes the account and all its data. This cannot be undone.",
+        "action": "Delete Account…",
+        "confirmTitle": "Delete this account?",
+        "confirmBody": "The account and all data that belongs to it are deleted immediately and permanently. Download your data first if you want to keep a copy.",
+        "password": "Password",
+        "passwordHint": "Enter your password to confirm it's you.",
+        "cancel": "Cancel",
+        "confirm": "Delete Account",
+        "pending": "Deleting…"
+      }
+    }
   },
   "Unavailable": {
     "roadmap": "View Roadmap",
@@ -184,14 +217,15 @@
     "nav": {
       "principles": "Principles",
       "roadmap": "Roadmap",
-      "openApp": "Open App"
+      "openApp": "Open App",
+      "signIn": "Sign In"
     },
     "status": "In development — {done} of {total} phases complete",
     "headline": "Mail, AI and your projects, in one calm window.",
     "lede": "An open-source personal workspace. Bring your own mail accounts and the AI you trust — including models running on your own computer — and work from the keyboard.",
-    "primaryCta": "Open the App Preview",
+    "primaryCta": "Create an Account",
     "secondaryCta": "See the Roadmap",
-    "previewNote": "The preview shows the app shell and settings. Mail, chat and projects follow in later phases.",
+    "previewNote": "Accounts, settings and the app shell work today. Mail, chat and projects follow in later phases.",
     "principles": {
       "heading": "Principles",
       "intro": "The rules this project is built against. The roadmap shows what already works.",
@@ -216,11 +250,205 @@
       "license": "Open source under the MIT License.",
       "repository": "Source Code",
       "sourcePending": "MIT-licensed. The source code will be published once the repository is public."
-    }
+    },
+    "primaryCtaInvite": "Sign In",
+    "previewNoteInvite": "New accounts are invitation-only while the project is in development. Mail, chat and projects follow in later phases."
   },
   "NotFound": {
     "title": "Page not found",
     "description": "The address may be mistyped, or the page has moved.",
     "home": "Go to Start Page"
+  },
+  "Auth": {
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 8 characters.",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat new password"
+    },
+    "signIn": {
+      "title": "Sign In",
+      "description": "An account keeps your mail connections, AI providers and projects private to you and in sync across devices.",
+      "submit": "Sign In",
+      "pending": "Signing In…",
+      "forgot": "Forgot password?",
+      "noAccount": "New here?",
+      "createAccount": "Create an account"
+    },
+    "signUp": {
+      "title": "Create Account",
+      "description": "Sign up with your email address. You can connect mail accounts and AI providers afterwards — all optional.",
+      "descriptionInviteOnly": "This instance accepts new accounts by invitation only while it is in development.",
+      "submit": "Create Account",
+      "pending": "Creating Account…",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "sentTitle": "Confirm your email address",
+      "sentBody": "A confirmation link is on its way to {email}. Open it on this device to finish creating the account. If it doesn't arrive within a few minutes, check the spam folder."
+    },
+    "forgot": {
+      "title": "Reset Password",
+      "description": "Enter the email address of your account to receive a link for choosing a new password.",
+      "submit": "Send Reset Link",
+      "pending": "Sending…",
+      "back": "Back to sign in",
+      "sentTitle": "Check your email",
+      "sentBody": "If an account exists for {email}, a reset link is on its way. Open it in this browser."
+    },
+    "reset": {
+      "title": "Choose a New Password",
+      "description": "For the account {email}.",
+      "submit": "Save Password",
+      "pending": "Saving…"
+    },
+    "deleted": {
+      "title": "Your account has been deleted",
+      "description": "The account and all data that belonged to it were removed. Thank you for trying it out.",
+      "home": "Go to Start Page"
+    },
+    "notices": {
+      "confirmed": {
+        "title": "Email address confirmed",
+        "body": "Sign in to continue."
+      },
+      "signedOut": {
+        "title": "Signed out",
+        "body": "Sign in again whenever you like."
+      },
+      "linkExpired": {
+        "title": "This link has expired",
+        "body": "Links in emails work for one hour. Request a new one to continue."
+      },
+      "linkInvalid": {
+        "title": "This link can't be used",
+        "body": "It may have been used already. Sign in, or request a new link."
+      },
+      "resetOtherBrowser": {
+        "title": "Open the link in the same browser",
+        "body": "For security, a reset link works only in the browser where it was requested. Request a new link here."
+      },
+      "sessionEnded": {
+        "title": "Signed out",
+        "body": "The session ended because the account is no longer available. Sign in again if you have another account."
+      }
+    }
+  },
+  "AuthErrors": {
+    "invalidCredentials": {
+      "title": "Email or password is incorrect",
+      "solution": "Check both fields, or reset your password if you can't remember it."
+    },
+    "emailNotConfirmed": {
+      "title": "Email address not confirmed yet",
+      "solution": "Open the confirmation link sent when you signed up. If you can't find it, sign up again with the same address to receive a new one."
+    },
+    "rateLimited": {
+      "title": "Too many attempts",
+      "solution": "Wait a minute, then try again."
+    },
+    "emailRateLimited": {
+      "title": "Too many emails requested",
+      "solution": "Wait a few minutes before requesting another email."
+    },
+    "weakPassword": {
+      "title": "This password is too easy to guess",
+      "solution": "Choose a longer password, ideally a phrase of several words."
+    },
+    "samePassword": {
+      "title": "That's the current password",
+      "solution": "Choose a password you haven't used for this account."
+    },
+    "signupDisabled": {
+      "title": "Sign-up is turned off on this instance",
+      "solution": "Ask the person who runs it for an account."
+    },
+    "signupInviteOnly": {
+      "title": "This instance is invitation-only",
+      "solution": "Ask its operator to add your address, or run your own instance — the self-hosting guide explains how."
+    },
+    "sessionExpired": {
+      "title": "Your session has ended",
+      "solution": "Sign in again to continue."
+    },
+    "reauthenticationNeeded": {
+      "title": "Please confirm it's you",
+      "solution": "Sign out, sign in again, then repeat this change."
+    },
+    "network": {
+      "title": "Can't reach the server",
+      "solution": "Check your internet connection and try again."
+    },
+    "linkExpired": {
+      "title": "This link has expired",
+      "solution": "Request a new one to continue."
+    },
+    "passwordIncorrect": {
+      "title": "The password is incorrect",
+      "solution": "Enter the password you use to sign in."
+    },
+    "rateLimitedAction": {
+      "title": "Too many changes in a short time",
+      "solution": "Wait a moment, then try again."
+    },
+    "saveFailed": {
+      "title": "Changes couldn't be saved",
+      "solution": "Check your connection and try again. If it keeps failing, sign out and in again."
+    },
+    "unknown": {
+      "title": "Something went wrong",
+      "solution": "Try again. If it keeps happening, reload the page."
+    }
+  },
+  "Validation": {
+    "emailRequired": "Enter your email address.",
+    "emailInvalid": "Enter an email address like name@example.com.",
+    "passwordRequired": "Enter your password.",
+    "passwordTooShort": "Choose a password with at least 8 characters.",
+    "passwordTooLong": "Use at most 72 characters.",
+    "passwordMismatch": "Both passwords must match.",
+    "nameTooLong": "Use at most 80 characters.",
+    "passwordIncorrect": "The password is incorrect."
+  },
+  "Setup": {
+    "title": "Set Up",
+    "progress": "Step {current} of {total}",
+    "back": "Back",
+    "continue": "Continue",
+    "skip": "Skip Setup",
+    "finish": {
+      "title": "Your Data, Your Choice",
+      "description": "A quick look at how this workspace handles your data, and what comes next.",
+      "stored": {
+        "title": "Only what the app needs",
+        "body": "Your email address, these settings and, later, the accounts you connect. Nothing is shared, and AI never reads your mail unless you turn it on."
+      },
+      "control": {
+        "title": "In your control",
+        "body": "Download everything or delete your account at any time in Settings › Privacy and Data."
+      },
+      "upcomingTitle": "Coming next",
+      "phase": "Phase {number} of {total}",
+      "upcoming": {
+        "mail": "Connect Gmail, iCloud, Outlook or IMAP mail",
+        "ai": "Choose AI providers, local or in the cloud",
+        "companion": "Link Ollama and LM Studio on your computer",
+        "agents": "Follow Herdr coding agents and GitHub projects"
+      }
+    },
+    "profile": {
+      "title": "Welcome",
+      "description": "Three short steps to make the workspace yours. Everything is optional and can be changed later in Settings.",
+      "displayName": "Name",
+      "displayNameHint": "Shown in the app, nowhere else.",
+      "workspaceName": "Workspace name",
+      "workspacePlaceholder": "Personal",
+      "workspaceHint": "Appears at the top of the sidebar."
+    },
+    "preferences": {
+      "title": "Appearance and Language",
+      "description": "Changes apply right away, so you can see how they look."
+    },
+    "getStarted": "Get Started"
   }
 }

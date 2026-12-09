@@ -18,7 +18,7 @@ export function LanguageSettings() {
           label={t("label")}
           labelledBy={labelId}
           value={choice}
-          onValueChange={setLocaleChoice}
+          onValueChange={(choice) => void setLocaleChoice(choice)}
           options={[
             { value: "auto", label: t("auto") },
             { value: "de", label: t("de") },

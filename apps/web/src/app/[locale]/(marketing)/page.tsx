@@ -8,6 +8,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ProductMark } from "@/components/product-mark";
 import { resolveLocale } from "@/i18n/locale";
+import { signupMode } from "@/lib/signup-policy";
 
 const PRINCIPLES: { key: "privacy" | "local" | "open"; icon: LucideIcon }[] = [
   { key: "privacy", icon: Lock },
@@ -30,6 +31,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   await resolveLocale(params);
   const t = await getTranslations("Landing");
   const roadmap = await getTranslations("Roadmap");
+  // Read at build time; the page stays static.
+  const inviteOnly = signupMode() === "allowlist";
 
   return (
     <div className="min-h-dvh bg-content">
@@ -45,8 +48,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           <a href="#roadmap" className="text-label-secondary hover:text-label max-sm:hidden">
             {t("nav.roadmap")}
           </a>
-          <Link href="/app/inbox" className={buttonClassName({ variant: "secondary" })}>
-            {t("nav.openApp")}
+          <Link href="/sign-in" className={buttonClassName({ variant: "secondary" })}>
+            {t("nav.signIn")}
           </Link>
         </nav>
       </header>
@@ -62,15 +65,20 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           </h1>
           <p className="mt-6 max-w-[58ch] text-lede text-pretty text-label-secondary">{t("lede")}</p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/app/inbox" className={buttonClassName({ variant: "primary", size: "lg" })}>
-              {t("primaryCta")}
+            <Link
+              href={inviteOnly ? "/sign-in" : "/sign-up"}
+              className={buttonClassName({ variant: "primary", size: "lg" })}
+            >
+              {inviteOnly ? t("primaryCtaInvite") : t("primaryCta")}
               <ArrowRight aria-hidden />
             </Link>
             <a href="#roadmap" className={buttonClassName({ variant: "secondary", size: "lg" })}>
               {t("secondaryCta")}
             </a>
           </div>
-          <p className="mt-4 max-w-[58ch] text-callout text-label-secondary">{t("previewNote")}</p>
+          <p className="mt-4 max-w-[58ch] text-callout text-label-secondary">
+            {inviteOnly ? t("previewNoteInvite") : t("previewNote")}
+          </p>
         </section>
 
         <section id="principles" aria-labelledby="principles-heading" className="scroll-mt-4 border-t border-separator">

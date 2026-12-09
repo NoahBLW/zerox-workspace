@@ -35,7 +35,8 @@
       "commandPalette": "Befehlspalette",
       "shortcuts": "Tastaturkurzbefehle",
       "appearance": "Erscheinungsbild",
-      "website": "Zurück zur Website"
+      "website": "Zurück zur Website",
+      "signOut": "Abmelden"
     }
   },
   "Palette": {
@@ -117,7 +118,39 @@
       "en": "English",
       "de": "Deutsch"
     },
-    "storageNote": "Diese Einstellungen werden nur in diesem Browser gespeichert. Sobald es Konten gibt (Phase 2), wandern sie in dein Konto und werden zwischen Geräten synchronisiert."
+    "notices": {
+      "passwordUpdated": "Passwort geändert. Verwende das neue Passwort bei der nächsten Anmeldung."
+    },
+    "account": {
+      "heading": "Konto",
+      "email": "E-Mail",
+      "signOut": "Abmelden",
+      "displayName": "Name",
+      "workspaceName": "Name des Arbeitsbereichs",
+      "save": "Änderungen sichern",
+      "saved": "Änderungen gesichert."
+    },
+    "privacy": {
+      "heading": "Datenschutz und Daten",
+      "footer": "Deine Daten liegen in der Datenbank dieser Instanz und sind nur für dein Konto sichtbar.",
+      "export": {
+        "label": "Daten herunterladen",
+        "description": "Eine JSON-Datei mit allem, was zu diesem Konto gespeichert ist.",
+        "action": "Herunterladen"
+      },
+      "delete": {
+        "label": "Konto löschen",
+        "description": "Entfernt das Konto und alle zugehörigen Daten. Das lässt sich nicht rückgängig machen.",
+        "action": "Konto löschen …",
+        "confirmTitle": "Dieses Konto löschen?",
+        "confirmBody": "Das Konto und alle zugehörigen Daten werden sofort und endgültig gelöscht. Lade deine Daten vorher herunter, wenn du eine Kopie behalten möchtest.",
+        "password": "Passwort",
+        "passwordHint": "Gib dein Passwort ein, um zu bestätigen, dass du es bist.",
+        "cancel": "Abbrechen",
+        "confirm": "Konto löschen",
+        "pending": "Wird gelöscht …"
+      }
+    }
   },
   "Unavailable": {
     "roadmap": "Roadmap ansehen",
@@ -184,14 +217,15 @@
     "nav": {
       "principles": "Prinzipien",
       "roadmap": "Roadmap",
-      "openApp": "App öffnen"
+      "openApp": "App öffnen",
+      "signIn": "Anmelden"
     },
     "status": "In Entwicklung – {done} von {total} Phasen abgeschlossen",
     "headline": "E-Mail, KI und deine Projekte in einem ruhigen Fenster.",
     "lede": "Ein quelloffener persönlicher Arbeitsbereich. Verbinde deine eigenen E-Mail-Konten und die KI, der du vertraust – auch Modelle auf deinem eigenen Computer – und arbeite mit der Tastatur.",
-    "primaryCta": "App-Vorschau öffnen",
+    "primaryCta": "Konto erstellen",
     "secondaryCta": "Zur Roadmap",
-    "previewNote": "Die Vorschau zeigt das App-Gerüst und die Einstellungen. E-Mail, Chat und Projekte folgen in späteren Phasen.",
+    "previewNote": "Konten, Einstellungen und das App-Gerüst funktionieren schon. E-Mail, Chat und Projekte folgen in späteren Phasen.",
     "principles": {
       "heading": "Prinzipien",
       "intro": "Die Regeln, nach denen dieses Projekt gebaut wird. Was davon schon funktioniert, zeigt die Roadmap.",
@@ -216,11 +250,205 @@
       "license": "Open Source unter der MIT-Lizenz.",
       "repository": "Quellcode",
       "sourcePending": "MIT-lizenziert. Der Quellcode wird veröffentlicht, sobald das Repository öffentlich ist."
-    }
+    },
+    "primaryCtaInvite": "Anmelden",
+    "previewNoteInvite": "Neue Konten gibt es während der Entwicklung nur auf Einladung. E-Mail, Chat und Projekte folgen in späteren Phasen."
   },
   "NotFound": {
     "title": "Seite nicht gefunden",
     "description": "Vielleicht ist die Adresse falsch geschrieben oder die Seite wurde verschoben.",
     "home": "Zur Startseite"
+  },
+  "Auth": {
+    "fields": {
+      "email": "E-Mail",
+      "password": "Passwort",
+      "passwordHint": "Mindestens 8 Zeichen.",
+      "newPassword": "Neues Passwort",
+      "confirmPassword": "Neues Passwort wiederholen"
+    },
+    "signIn": {
+      "title": "Anmelden",
+      "description": "Ein Konto hält deine E-Mail-Verbindungen, KI-Anbieter und Projekte privat und auf allen Geräten aktuell.",
+      "submit": "Anmelden",
+      "pending": "Anmeldung läuft …",
+      "forgot": "Passwort vergessen?",
+      "noAccount": "Neu hier?",
+      "createAccount": "Konto erstellen"
+    },
+    "signUp": {
+      "title": "Konto erstellen",
+      "description": "Registriere dich mit deiner E-Mail-Adresse. E-Mail-Konten und KI-Anbieter kannst du danach verbinden – alles optional.",
+      "descriptionInviteOnly": "Diese Instanz nimmt neue Konten während der Entwicklung nur auf Einladung an.",
+      "submit": "Konto erstellen",
+      "pending": "Konto wird erstellt …",
+      "haveAccount": "Schon ein Konto?",
+      "signIn": "Anmelden",
+      "sentTitle": "Bestätige deine E-Mail-Adresse",
+      "sentBody": "Ein Bestätigungslink ist an {email} unterwegs. Öffne ihn auf diesem Gerät, um das Konto fertig anzulegen. Falls er nach ein paar Minuten nicht da ist, sieh im Spam-Ordner nach."
+    },
+    "forgot": {
+      "title": "Passwort zurücksetzen",
+      "description": "Gib die E-Mail-Adresse deines Kontos ein. Du bekommst einen Link, um ein neues Passwort festzulegen.",
+      "submit": "Link senden",
+      "pending": "Wird gesendet …",
+      "back": "Zurück zur Anmeldung",
+      "sentTitle": "Sieh in dein Postfach",
+      "sentBody": "Falls ein Konto für {email} existiert, ist ein Link zum Zurücksetzen unterwegs. Öffne ihn in diesem Browser."
+    },
+    "reset": {
+      "title": "Neues Passwort festlegen",
+      "description": "Für das Konto {email}.",
+      "submit": "Passwort sichern",
+      "pending": "Wird gesichert …"
+    },
+    "deleted": {
+      "title": "Dein Konto wurde gelöscht",
+      "description": "Das Konto und alle zugehörigen Daten wurden entfernt. Danke fürs Ausprobieren.",
+      "home": "Zur Startseite"
+    },
+    "notices": {
+      "confirmed": {
+        "title": "E-Mail-Adresse bestätigt",
+        "body": "Melde dich an, um fortzufahren."
+      },
+      "signedOut": {
+        "title": "Abgemeldet",
+        "body": "Du kannst dich jederzeit wieder anmelden."
+      },
+      "linkExpired": {
+        "title": "Dieser Link ist abgelaufen",
+        "body": "Links in E-Mails gelten eine Stunde. Fordere einen neuen an, um fortzufahren."
+      },
+      "linkInvalid": {
+        "title": "Dieser Link kann nicht verwendet werden",
+        "body": "Vielleicht wurde er schon benutzt. Melde dich an oder fordere einen neuen Link an."
+      },
+      "resetOtherBrowser": {
+        "title": "Öffne den Link im selben Browser",
+        "body": "Aus Sicherheitsgründen funktioniert ein Link zum Zurücksetzen nur in dem Browser, in dem er angefordert wurde. Fordere hier einen neuen an."
+      },
+      "sessionEnded": {
+        "title": "Abgemeldet",
+        "body": "Die Sitzung wurde beendet, weil das Konto nicht mehr verfügbar ist. Melde dich erneut an, falls du ein anderes Konto hast."
+      }
+    }
+  },
+  "AuthErrors": {
+    "invalidCredentials": {
+      "title": "E-Mail oder Passwort ist falsch",
+      "solution": "Prüfe beide Felder oder setze dein Passwort zurück, falls du es nicht mehr weißt."
+    },
+    "emailNotConfirmed": {
+      "title": "E-Mail-Adresse noch nicht bestätigt",
+      "solution": "Öffne den Bestätigungslink aus der Registrierungs-E-Mail. Findest du ihn nicht, registriere dich erneut mit derselben Adresse, um einen neuen zu bekommen."
+    },
+    "rateLimited": {
+      "title": "Zu viele Versuche",
+      "solution": "Warte eine Minute und versuche es dann erneut."
+    },
+    "emailRateLimited": {
+      "title": "Zu viele E-Mails angefordert",
+      "solution": "Warte ein paar Minuten, bevor du eine weitere E-Mail anforderst."
+    },
+    "weakPassword": {
+      "title": "Dieses Passwort ist zu leicht zu erraten",
+      "solution": "Wähle ein längeres Passwort, am besten eine Wortfolge aus mehreren Wörtern."
+    },
+    "samePassword": {
+      "title": "Das ist das aktuelle Passwort",
+      "solution": "Wähle ein Passwort, das du für dieses Konto noch nicht verwendet hast."
+    },
+    "signupDisabled": {
+      "title": "Registrierung ist auf dieser Instanz ausgeschaltet",
+      "solution": "Frag die Person, die sie betreibt, nach einem Konto."
+    },
+    "signupInviteOnly": {
+      "title": "Diese Instanz ist nur auf Einladung nutzbar",
+      "solution": "Bitte den Betreiber, deine Adresse freizuschalten, oder betreibe eine eigene Instanz – die Self-Hosting-Anleitung erklärt, wie."
+    },
+    "sessionExpired": {
+      "title": "Deine Sitzung ist abgelaufen",
+      "solution": "Melde dich erneut an, um fortzufahren."
+    },
+    "reauthenticationNeeded": {
+      "title": "Bitte bestätige, dass du es bist",
+      "solution": "Melde dich ab und wieder an und wiederhole dann diese Änderung."
+    },
+    "network": {
+      "title": "Der Server ist nicht erreichbar",
+      "solution": "Prüfe deine Internetverbindung und versuche es erneut."
+    },
+    "linkExpired": {
+      "title": "Dieser Link ist abgelaufen",
+      "solution": "Fordere einen neuen an, um fortzufahren."
+    },
+    "passwordIncorrect": {
+      "title": "Das Passwort ist falsch",
+      "solution": "Gib das Passwort ein, mit dem du dich anmeldest."
+    },
+    "rateLimitedAction": {
+      "title": "Zu viele Änderungen in kurzer Zeit",
+      "solution": "Warte einen Moment und versuche es dann erneut."
+    },
+    "saveFailed": {
+      "title": "Änderungen konnten nicht gesichert werden",
+      "solution": "Prüfe deine Verbindung und versuche es erneut. Klappt es weiterhin nicht, melde dich ab und wieder an."
+    },
+    "unknown": {
+      "title": "Etwas ist schiefgelaufen",
+      "solution": "Versuche es erneut. Passiert es wieder, lade die Seite neu."
+    }
+  },
+  "Validation": {
+    "emailRequired": "Gib deine E-Mail-Adresse ein.",
+    "emailInvalid": "Gib eine E-Mail-Adresse wie name@example.com ein.",
+    "passwordRequired": "Gib dein Passwort ein.",
+    "passwordTooShort": "Wähle ein Passwort mit mindestens 8 Zeichen.",
+    "passwordTooLong": "Verwende höchstens 72 Zeichen.",
+    "passwordMismatch": "Beide Passwörter müssen übereinstimmen.",
+    "nameTooLong": "Verwende höchstens 80 Zeichen.",
+    "passwordIncorrect": "Das Passwort ist falsch."
+  },
+  "Setup": {
+    "title": "Einrichtung",
+    "progress": "Schritt {current} von {total}",
+    "back": "Zurück",
+    "continue": "Weiter",
+    "skip": "Einrichtung überspringen",
+    "finish": {
+      "title": "Deine Daten, deine Wahl",
+      "description": "Ein kurzer Blick darauf, wie dieser Arbeitsbereich mit deinen Daten umgeht, und was als Nächstes kommt.",
+      "stored": {
+        "title": "Nur, was die App braucht",
+        "body": "Deine E-Mail-Adresse, diese Einstellungen und später die Konten, die du verbindest. Nichts wird weitergegeben, und die KI liest deine E-Mails nur, wenn du es einschaltest."
+      },
+      "control": {
+        "title": "In deiner Hand",
+        "body": "Unter Einstellungen › Datenschutz und Daten kannst du jederzeit alles herunterladen oder dein Konto löschen."
+      },
+      "upcomingTitle": "Als Nächstes",
+      "phase": "Phase {number} von {total}",
+      "upcoming": {
+        "mail": "Gmail-, iCloud-, Outlook- oder IMAP-Konten verbinden",
+        "ai": "KI-Anbieter wählen, lokal oder in der Cloud",
+        "companion": "Ollama und LM Studio auf deinem Computer anbinden",
+        "agents": "Herdr-Coding-Agenten und GitHub-Projekte verfolgen"
+      }
+    },
+    "profile": {
+      "title": "Willkommen",
+      "description": "Drei kurze Schritte, um den Arbeitsbereich zu deinem zu machen. Alles ist optional und lässt sich später in den Einstellungen ändern.",
+      "displayName": "Name",
+      "displayNameHint": "Wird in der App angezeigt, nirgendwo sonst.",
+      "workspaceName": "Name des Arbeitsbereichs",
+      "workspacePlaceholder": "Persönlich",
+      "workspaceHint": "Erscheint oben in der Seitenleiste."
+    },
+    "preferences": {
+      "title": "Erscheinungsbild und Sprache",
+      "description": "Änderungen wirken sofort, damit du siehst, wie sie aussehen."
+    },
+    "getStarted": "Loslegen"
   }
 }

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/fixtures";
 import { expectNoA11yViolations } from "./axe";
 
 test.describe("app shell", () => {

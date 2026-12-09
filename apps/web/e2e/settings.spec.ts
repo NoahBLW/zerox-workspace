@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/fixtures";
 
 test.describe("settings", () => {
   test("follows the system appearance by default", async ({ page }) => {

@@ -1,30 +1,15 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-const isDev = process.env.NODE_ENV !== "production";
-
 /**
- * Content Security Policy.
- * Phase 1 serves static pages, so inline scripts (Next.js bootstrap and the
- * preferences script) are allowed via 'unsafe-inline'. Once authenticated,
- * dynamic routes exist (phase 2), this moves to per-request nonces.
- * Everything else is locked to this origin; framing is forbidden entirely.
+ * Security headers for every response. The Content-Security-Policy for pages is
+ * set per request by the proxy (src/proxy.ts, src/lib/csp.ts): signed-in pages
+ * get a nonce, static pages a fixed policy. API responses never render HTML and
+ * get the strictest possible policy below.
  */
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
+const apiContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
 
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -41,11 +26,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactCompiler: true,
   // Workspace packages ship TypeScript source; Next compiles them like app code.
-  transpilePackages: ["@repo/ui", "@repo/core"],
+  transpilePackages: ["@repo/ui", "@repo/core", "@repo/types"],
   // The build type-checks app code only; tests are type-checked by `npm run typecheck`.
   typescript: { tsconfigPath: "tsconfig.build.json" },
   headers() {
-    return Promise.resolve([{ source: "/:path*", headers: securityHeaders }]);
+    return Promise.resolve([
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/api/:path*", headers: [{ key: "Content-Security-Policy", value: apiContentSecurityPolicy }] },
+    ]);
   },
   redirects() {
     // Mail is the app's home, as in Apple Mail; until it ships, that page says so.

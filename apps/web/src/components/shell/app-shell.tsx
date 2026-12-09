@@ -10,7 +10,7 @@ import { getSidebarState, setSidebarState } from "@/lib/client-preferences";
 import { isModalOpen, isTypingTarget } from "@/lib/dom";
 import { ALL_NAV } from "@/lib/navigation-items";
 import { CommandMenu } from "./command-menu";
-import { ShellContext, type ShellActions } from "./shell-context";
+import { ShellContext, type ShellAccount, type ShellActions } from "./shell-context";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { SidebarContent } from "./sidebar";
 import { SidebarResizer } from "./sidebar-resizer";
@@ -23,7 +23,7 @@ const NAV_BY_SHORTCUT = new Map<ShortcutId, string>(ALL_NAV.map((item) => [item.
  * Also owns the global keyboard shortcuts, the command palette and the
  * shortcut reference, so every page gets them without extra code.
  */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ account, children }: { account: ShellAccount; children: ReactNode }) {
   const t = useTranslations();
   const router = useRouter();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -74,6 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     toggleSidebar,
     openCommandPalette: () => setPaletteOpen(true),
     openShortcuts: () => setShortcutsOpen(true),
+    account,
   };
 
   return (
