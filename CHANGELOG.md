@@ -4,7 +4,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
-## [0.2.0] — Phase 2: Accounts and setup
+## [0.2.0] — 2026-12-09 — Phase 2: Accounts and setup
 
 ### Added
 
