@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
+// Set PLAYWRIGHT_BASE_URL to run the suites against a deployment instead of a local build.
+const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL;
 
 /**
  * End-to-end tests run against a production build (`next build && next start`),
@@ -16,7 +18,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: externalBaseURL ?? `http://localhost:${PORT}`,
     locale: "en-US",
     trace: "retain-on-failure",
   },
@@ -37,11 +39,13 @@ export default defineConfig({
       testMatch: /screenshots\.spec/,
     },
   ],
-  webServer: {
-    command: `npm run build && npm run start -- --port ${PORT}`,
-    port: PORT,
-    reuseExistingServer: !process.env.CI,
-    timeout: 240_000,
-    env: { NEXT_TELEMETRY_DISABLED: "1" },
-  },
+  webServer: externalBaseURL
+    ? undefined
+    : {
+        command: `npm run build && npm run start -- --port ${PORT}`,
+        port: PORT,
+        reuseExistingServer: !process.env.CI,
+        timeout: 240_000,
+        env: { NEXT_TELEMETRY_DISABLED: "1" },
+      },
 });

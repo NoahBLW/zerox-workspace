@@ -14,6 +14,10 @@ ZeroX Workspace is designed so that anyone can run an independent instance — w
 
 Note: Vercel's Hobby plan is for personal, non-commercial use. Check the current plan limits before relying on scheduled jobs.
 
+### Deploying without the Git integration
+
+If the Git integration is unavailable, deploy from the command line. `npm run deploy:prod` (or `deploy:preview`) creates a clean snapshot of the current commit with `git archive` and uploads only those files, so no local env files or build output can leak. Production deploys require a clean working tree on `main` that matches `origin/main`. Requires a logged-in Vercel CLI and `vercel link`.
+
 ## Option B: Any Node.js server
 
 ```bash

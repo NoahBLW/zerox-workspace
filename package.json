@@ -17,6 +17,8 @@
     "dev": "npm run dev -w @repo/web",
     "build": "npm run build -w @repo/web",
     "start": "npm run start -w @repo/web",
+    "deploy:preview": "node scripts/deploy-snapshot.mjs",
+    "deploy:prod": "node scripts/deploy-snapshot.mjs --prod",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
