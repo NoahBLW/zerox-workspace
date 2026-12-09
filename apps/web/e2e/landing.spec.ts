@@ -13,8 +13,11 @@ test.describe("landing page @public", () => {
 
   test("leads to sign-up and sign-in", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Create an Account" }).click();
-    await expect(page).toHaveURL(/\/sign-up$/);
+    // Open instances invite sign-up; invitation-only instances (SIGNUP_MODE=allowlist) lead to sign-in.
+    const primary = page.getByRole("main").getByRole("link", { name: /^(Create an Account|Sign In)$/ }).first();
+    const inviteOnly = (await primary.textContent())?.includes("Sign In") ?? false;
+    await primary.click();
+    await expect(page).toHaveURL(inviteOnly ? /\/sign-in$/ : /\/sign-up$/);
     await page.goto("/");
     await page.getByRole("banner").getByRole("link", { name: "Sign In" }).click();
     await expect(page).toHaveURL(/\/sign-in$/);
