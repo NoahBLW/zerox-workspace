@@ -1,0 +1,14 @@
+# Uploaded by `vercel deploy` from a local checkout. Git-connected deployments clone the
+# repository instead, so this only matters for CLI deploys: never upload local state.
+.env
+.env.*
+!.env.example
+**/.next
+**/node_modules
+**/test-results
+**/playwright-report
+**/coverage
+**/*.log
+.vercel
+.supabase
+docs/screenshots
