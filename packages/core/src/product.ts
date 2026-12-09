@@ -15,8 +15,8 @@ export const product = {
   storagePrefix: "zx",
   repository: {
     url: "https://github.com/NoahBLW/zerox-workspace",
-    /** The repository is private until GitHub can serve it publicly; links stay hidden until then. */
-    isPublic: false,
+    /** Controls whether the app links to the source code. */
+    isPublic: true,
   },
 } as const;
 

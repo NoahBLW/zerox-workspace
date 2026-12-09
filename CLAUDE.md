@@ -74,6 +74,7 @@ Typecheck · lint · build · unit and E2E tests · secret scan · HIG design re
 
 ## 8. Infrastructure
 
-- GitHub repository `zerox-workspace` (private until it can be published).
+- Public GitHub repository `NoahBLW/zerox-workspace`; pushes to `main` deploy to production through the Vercel Git integration (`npm run deploy:prod` is the fallback).
+- Never create repositories or links whose purpose is distributing executables. Companion binaries (phase 5+) are published only as releases of this repository, built by CI from tagged source, signed and with checksums.
 - Vercel project `zerox-workspace` (root directory `apps/web`). Never touch other Vercel projects of the account.
 - Do not enable paid plans or resources without the maintainer's explicit approval.
