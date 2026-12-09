@@ -1,0 +1,15 @@
+{
+  "name": "@repo/core",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Framework-independent business logic shared by the web app and the companion.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
