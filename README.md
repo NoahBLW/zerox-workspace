@@ -1,0 +1,83 @@
+# ZeroX Workspace
+
+An open-source personal workspace for mail, AI and software projects — keyboard-first, private by design, and self-hostable.
+
+> **Status: in development.** Phase 1 of 8 (foundation) is complete: design system, app shell, command palette, settings, CI, secret scanning and deployment. Mail, AI chat, the desktop companion and projects follow in later phases — see the [roadmap](docs/roadmap.md). Nothing in the app is presented as working before it is.
+>
+> "ZeroX Workspace" is a working title. The product name lives in one file ([`packages/core/src/product.ts`](packages/core/src/product.ts)) so it can change before the public launch.
+
+| Light                                                              | Dark                                                                           |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| ![Settings, light appearance](docs/screenshots/settings-light.png) | ![Command palette, dark appearance](docs/screenshots/command-palette-dark.png) |
+
+## What it will be
+
+- **Unified inbox** for Gmail, iCloud, Outlook and any IMAP/SMTP account, in a three-column layout.
+- **AI workspace** with providers you connect yourself — local models through Ollama or LM Studio, or your own API keys.
+- **Mail intelligence** (opt-in): categories, summaries, reply drafts, deadline detection — with the AI _you_ choose, never by default.
+- **Connect**, a small desktop companion that links local AI and [Herdr](https://herdr.dev) coding agents to the web app without opening ports.
+- **Projects** with tasks, documents, notes, linked mail and live agent status.
+
+## What works today (phase 1)
+
+- App shell modeled on macOS: resizable, collapsible sidebar; overlay sidebar on narrow windows; toolbar; skip link.
+- Command palette (<kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>) and full keyboard navigation (<kbd>G</kbd> then <kbd>I</kbd>, <kbd>?</kbd> for all shortcuts).
+- Settings: appearance (System/Light/Dark), accent color, language (German/English, or automatic from the browser).
+- Design system with semantic color tokens whose contrast is verified by tests in every appearance.
+- Landing page with the honest project status.
+- Security headers (CSP, frame denial), privacy gate and secret scanning on every commit, push and CI run.
+
+## Tech stack
+
+Next.js 16 (App Router, React 19, React Compiler) · TypeScript 6 (strict) · Tailwind CSS 4 · Radix UI · Lucide · next-intl · Vitest · Playwright + axe-core · ESLint 10 · gitleaks.
+Planned: Supabase (Auth, Postgres with Row Level Security), TanStack Query, Zod at server boundaries, Tauri for the companion.
+
+## Getting started
+
+Requirements: Node.js 24 or newer (see `.nvmrc`), npm, and [gitleaks](https://github.com/gitleaks/gitleaks#installing) for the git hooks.
+
+```bash
+git clone <repository-url> zerox-workspace
+cd zerox-workspace
+npm install          # also activates the git hooks in .githooks/
+cp .env.example apps/web/.env.local
+npm run dev          # http://localhost:3000
+```
+
+| Command                 | What it does                                                    |
+| ----------------------- | --------------------------------------------------------------- |
+| `npm run dev`           | Development server                                              |
+| `npm run build`         | Production build of the web app                                 |
+| `npm run check`         | Typecheck, lint, format check, unit tests, privacy check, build |
+| `npm test`              | Unit tests (Vitest)                                             |
+| `npm run test:e2e`      | End-to-end and accessibility tests (Playwright, axe-core)       |
+| `npm run screenshots`   | Regenerates `docs/screenshots`                                  |
+| `npm run secrets:scan`  | gitleaks over history and working tree                          |
+| `npm run privacy:check` | Personal-data gate over all tracked files                       |
+
+More: [installation](docs/installation.md) · [self-hosting](docs/self-hosting.md) · [architecture](docs/architecture.md) · [design system](docs/design-system.md) · [performance](docs/performance.md) · [privacy and secrets](docs/privacy-and-secrets.md).
+
+## Repository layout
+
+```
+apps/web            Next.js web app: landing page and the app
+packages/ui         Design system: tokens, theme, accessible components (Radix UI)
+packages/core       Framework-independent logic: product identity, preferences, shortcuts, roadmap
+docs/               Technical documentation and screenshots
+scripts/            Repository tooling (privacy gate, git hook installer)
+.githooks/          pre-commit and pre-push safety checks
+```
+
+`apps/connect` (companion), `packages/integrations`, `packages/types` and `supabase/` are added in the phases that need them — see [architecture](docs/architecture.md#monorepo).
+
+## Privacy
+
+This repository is public. It contains source code, documentation, schemas and synthetic test data only. Every commit and push runs a privacy gate and gitleaks; CI repeats both. See [privacy and secrets](docs/privacy-and-secrets.md) and [SECURITY.md](SECURITY.md).
+
+## Contributing
+
+Contributions are welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+## License
+
+[MIT](LICENSE)
