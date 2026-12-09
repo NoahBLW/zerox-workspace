@@ -11,8 +11,10 @@ import { requireSecretKey, serverEnv } from "./env";
  * with that user's identity.
  */
 export async function createSupabaseServerClient() {
-  const { supabaseUrl, supabasePublishableKey } = serverEnv();
+  // Cookies first: reading them marks the page as dynamic, so a build without
+  // Supabase configuration (CI, fresh forks) never tries to pre-render it.
   const cookieStore = await cookies();
+  const { supabaseUrl, supabasePublishableKey } = serverEnv();
   return createServerClient<Database>(supabaseUrl, supabasePublishableKey, {
     cookies: {
       getAll: () => cookieStore.getAll(),
