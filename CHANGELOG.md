@@ -19,3 +19,4 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Security headers including a strict Content-Security-Policy.
 - Privacy gate (`scripts/privacy-check.mjs`), gitleaks configuration, pre-commit and pre-push hooks, CI with secret scanning, typecheck, lint, unit, build and E2E/accessibility jobs.
 - Documentation: architecture, installation, self-hosting, design system, performance measurements, privacy and secrets, roadmap.
+- Production deployment on Vercel (<https://zerox-workspace.vercel.app>) and `npm run deploy:prod`, which deploys a clean `git archive` snapshot of the pushed `main` while the Git integration is unavailable.

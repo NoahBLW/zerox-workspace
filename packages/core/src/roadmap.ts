@@ -26,7 +26,7 @@ export interface Phase {
 }
 
 const STATUS: Record<PhaseKey, PhaseStatus> = {
-  foundation: "inProgress",
+  foundation: "done",
   accounts: "planned",
   mail: "planned",
   assistant: "planned",

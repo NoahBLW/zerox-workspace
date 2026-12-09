@@ -214,7 +214,8 @@
     },
     "footer": {
       "license": "Open Source unter der MIT-Lizenz.",
-      "repository": "Quellcode"
+      "repository": "Quellcode",
+      "sourcePending": "MIT-lizenziert. Der Quellcode wird veröffentlicht, sobald das Repository öffentlich ist."
     }
   },
   "NotFound": {

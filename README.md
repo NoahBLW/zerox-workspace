@@ -2,7 +2,7 @@
 
 An open-source personal workspace for mail, AI and software projects — keyboard-first, private by design, and self-hostable.
 
-> **Status: in development.** Phase 1 of 8 (foundation) is code-complete — design system, app shell, command palette, settings, CI and secret scanning; the production deployment is being set up. Mail, AI chat, the desktop companion and projects follow in later phases — see the [roadmap](docs/roadmap.md). Nothing in the app is presented as working before it is.
+> **Status: in development.** Phase 1 of 8 (foundation) is complete: design system, app shell, command palette, settings, CI, secret scanning and deployment. Live preview: <https://zerox-workspace.vercel.app>. Mail, AI chat, the desktop companion and projects follow in later phases — see the [roadmap](docs/roadmap.md). Nothing in the app is presented as working before it is.
 >
 > "ZeroX Workspace" is a working title. The product name lives in one file ([`packages/core/src/product.ts`](packages/core/src/product.ts)) so it can change before the public launch.
 

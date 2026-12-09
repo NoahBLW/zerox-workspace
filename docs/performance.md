@@ -13,7 +13,19 @@ Fast load times are a product requirement. This page records **measured** values
 
 ## Measurements
 
-### 2026-12-09 — phase 1
+### 2026-12-09 — phase 1, production
+
+Conditions: production deployment on Vercel (Hobby plan, static pages served from the CDN, `x-vercel-cache: HIT`), measured over the public internet from a workstation in Germany with Lighthouse 13.7.0 and Chrome 157 headless; mobile with default simulated throttling, desktop with `--preset=desktop`. The full Playwright suite (31 tests incl. axe-core) also passed against the deployment.
+
+| Page            | Profile | Performance | Accessibility | Best practices | SEO     | FCP   | LCP   | TBT    | CLS | TTFB  |
+| --------------- | ------- | ----------- | ------------- | -------------- | ------- | ----- | ----- | ------ | --- | ----- |
+| `/`             | mobile  | 100         | 100           | 100            | 100     | 0.9 s | 0.9 s | 70 ms  | 0   | 20 ms |
+| `/`             | desktop | 100         | 100           | 100            | 100     | 0.3 s | 0.3 s | 0 ms   | 0   | 20 ms |
+| `/app/settings` | mobile  | 99          | 100           | 100            | 60 [^1] | 0.9 s | 0.9 s | 100 ms | 0   | 20 ms |
+
+[^1]: The app is deliberately excluded from search engines (`noindex`), which Lighthouse scores as an SEO issue.
+
+### 2026-12-09 — phase 1, local
 
 Conditions: production build (`next build && next start`) on a local Linux workstation, Lighthouse 13.7.0 with Chrome 157 headless. _Mobile_ is Lighthouse's default mobile emulation with simulated throttling (slow 4G, 4× CPU slowdown); _desktop_ uses `--preset=desktop`. Local serving removes real network latency to a CDN, so production numbers can be slightly higher; the throttling simulation compensates for most of it.
 

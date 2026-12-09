@@ -138,7 +138,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       <footer className="border-t border-separator">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-callout text-label-secondary">
           <p>
-            © {new Date().getFullYear()} {product.name} contributors. {t("footer.license")}
+            © {new Date().getFullYear()} {product.name} contributors.{" "}
+            {product.repository.isPublic ? t("footer.license") : t("footer.sourcePending")}
           </p>
           {product.repository.isPublic && (
             <a href={product.repository.url} className="hover:text-label">
