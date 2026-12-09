@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // Workspace packages ship TypeScript source; Next compiles them like app code.
   transpilePackages: ["@repo/ui", "@repo/core"],
+  // The build type-checks app code only; tests are type-checked by `npm run typecheck`.
+  typescript: { tsconfigPath: "tsconfig.build.json" },
   headers() {
     return Promise.resolve([{ source: "/:path*", headers: securityHeaders }]);
   },

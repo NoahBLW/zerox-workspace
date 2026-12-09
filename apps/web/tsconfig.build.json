@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.json",
+  // Used by `next build`: type-check the app only. Tests and Playwright files are covered by
+  // `npm run typecheck`; their tooling (Vitest) lives at the repository root and is not
+  // installed in the web workspace's production build environment.
+  "exclude": ["node_modules", "e2e", "playwright.config.ts", "src/**/*.test.ts"]
+}
