@@ -25,7 +25,8 @@ export interface MailLogin {
   password: string;
 }
 
-export type MailErrorCode = "auth_failed" | "tls_failed" | "timeout" | "connection_failed" | "server_error";
+export type MailErrorCode =
+  "auth_failed" | "tls_failed" | "timeout" | "connection_failed" | "server_error" | "rate_limited";
 
 /** A connection problem, reduced to a code. Server responses are not kept: they can contain personal data. */
 export class MailConnectionError extends Error {
