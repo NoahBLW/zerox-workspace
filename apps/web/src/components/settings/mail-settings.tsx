@@ -15,10 +15,11 @@ import { IconButton } from "@repo/ui/icon-button";
 import { InlineMessage } from "@repo/ui/inline-message";
 import { TextField } from "@repo/ui/text-field";
 import { useQueryClient } from "@tanstack/react-query";
-import { Ellipsis, KeyRound, Trash2, UserRound } from "lucide-react";
+import { Ellipsis, KeyRound, LogIn, Trash2, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ConnectAccountButton } from "@/components/mail/connect-account";
+import { ConnectAccountButton, signInHref } from "@/components/mail/connect-account";
 import { useMail } from "@/components/mail/mail-provider";
 import { mailKeys } from "@/lib/mail/client";
 import type { MailAccountView } from "@/lib/mail/types";
@@ -72,9 +73,22 @@ export function MailSettings() {
   );
 }
 
+/** Accounts signed in with OAuth renew access by signing in again; they have no password here. */
+const SIGN_IN = { gmail: ["google", "Google"], outlook: ["microsoft", "Microsoft"] } as const;
+
 function AccountRow({ account }: { account: MailAccountView }) {
   const t = useTranslations("Mail");
   const locale = useLocale();
+  const pathname = usePathname();
+  const signIn =
+    account.authMethod === "oauth" && (account.provider === "gmail" || account.provider === "outlook")
+      ? SIGN_IN[account.provider]
+      : null;
+  const signInAgain = signIn ? signInHref(signIn[0], pathname, { accountId: account.id }) : null;
+  const needsSignIn =
+    signIn !== null &&
+    account.status === "error" &&
+    (account.lastError === "auth_failed" || account.lastError === "oauth_expired");
   const queryClient = useQueryClient();
   const { notify } = useMail();
   const [panel, setPanel] = useState<"password" | "sender" | null>(null);
@@ -118,6 +132,7 @@ function AccountRow({ account }: { account: MailAccountView }) {
           <p className="truncate text-body font-medium text-label">{account.emailAddress}</p>
           <p className="text-callout text-label-secondary">
             {account.senderName ? `${account.senderName} · ` : ""}
+            {signIn ? `${t("settings.signedInWith", { provider: signIn[1] })} · ` : ""}
             {lastChecked}
           </p>
         </div>
@@ -140,12 +155,18 @@ function AccountRow({ account }: { account: MailAccountView }) {
             />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem
-              icon={<KeyRound aria-hidden />}
-              onSelect={() => (setPanel("password"), setValue(""), setResult(null))}
-            >
-              {t("settings.updatePassword")}
-            </DropdownMenuItem>
+            {signInAgain ? (
+              <DropdownMenuItem icon={<LogIn aria-hidden />} onSelect={() => window.location.assign(signInAgain)}>
+                {t("settings.signInAgain")}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem
+                icon={<KeyRound aria-hidden />}
+                onSelect={() => (setPanel("password"), setValue(""), setResult(null))}
+              >
+                {t("settings.updatePassword")}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               icon={<UserRound aria-hidden />}
               onSelect={() => (setPanel("sender"), setValue(account.senderName ?? ""), setResult(null))}
@@ -160,8 +181,19 @@ function AccountRow({ account }: { account: MailAccountView }) {
         </DropdownMenu>
       </div>
 
-      {account.status === "error" && account.lastError && !result && (
-        <InlineMessage tone="error">{errorText(account.lastError)}</InlineMessage>
+      {needsSignIn && signInAgain && !result ? (
+        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
+          <InlineMessage tone="error" className="flex-1">
+            {t("settings.signInExpired", { provider: signIn[1] })}
+          </InlineMessage>
+          <Button asChild variant="primary" size="sm">
+            <a href={signInAgain}>{t("settings.signInAgain")}</a>
+          </Button>
+        </div>
+      ) : (
+        account.status === "error" &&
+        account.lastError &&
+        !result && <InlineMessage tone="error">{errorText(account.lastError)}</InlineMessage>
       )}
       {result && <InlineMessage tone={result.tone}>{result.text}</InlineMessage>}
 

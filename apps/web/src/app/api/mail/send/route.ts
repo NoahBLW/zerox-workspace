@@ -1,11 +1,9 @@
-import { ensureSentCopy, setFlags, withImap } from "@repo/integrations/mail/imap";
-import { sendMessage } from "@repo/integrations/mail/smtp";
 import type { NextRequest } from "next/server";
 import { apiContext, apiError, apiJson, mailErrorResponse } from "@/lib/server/api";
 import { openAccount } from "@/lib/server/mail/accounts";
+import { TooLargeError, sendComposed } from "@/lib/server/mail/backend";
 import { parseCompose } from "@/lib/server/mail/compose";
 import { removeDraft } from "@/lib/server/mail/drafts";
-import { folderByRole } from "@/lib/server/mail/folders";
 
 export const maxDuration = 60;
 
@@ -27,38 +25,25 @@ export async function POST(request: NextRequest) {
     if (typeof compose === "string") return apiJson({ error: compose }, compose === "not_found" ? 404 : 400);
     const { account, message } = compose;
 
-    const { messageId, sentCopy } = await sendMessage(account.smtp, account.login, message);
-
-    // After a successful send, everything else is best effort: the message is already on its way.
-    const warnings: string[] = [];
-    if (!account.row.saves_sent) {
-      const sent = await folderByRole(supabase, account.row.id, "sent");
-      if (sent) {
-        await withImap(account.imap, account.login, (client) =>
-          ensureSentCopy(client, sent.path, messageId, sentCopy),
-        ).catch(() => warnings.push("sent_copy_failed"));
-      } else warnings.push("no_sent_folder");
-    }
+    let replyTo = null;
     if (compose.replyToId) {
       const { data: original } = await supabase
         .from("mail_messages")
-        .select("id, uid, folder_id")
+        .select("id, uid, remote_id, folder_id")
         .eq("id", compose.replyToId)
-        .single();
+        .eq("account_id", account.row.id)
+        .maybeSingle();
       const { data: folder } = original
-        ? await supabase.from("mail_folders").select("path").eq("id", original.folder_id).single()
+        ? await supabase.from("mail_folders").select("*").eq("id", original.folder_id).single()
         : { data: null };
-      if (original && folder) {
-        await withImap(account.imap, account.login, (client) =>
-          setFlags(client, folder.path, [original.uid], { answered: true }),
-        )
-          .then(() => supabase.from("mail_messages").update({ is_answered: true }).eq("id", original.id))
-          .catch(() => undefined);
-      }
+      if (original && folder) replyTo = { ...original, folder };
     }
+
+    const warnings = await sendComposed(supabase, account, message, replyTo);
     if (compose.draftId) await removeDraft(supabase, account, compose.draftId).catch(() => undefined);
     return apiJson({ ok: true, warnings });
   } catch (error) {
+    if (error instanceof TooLargeError) return apiJson({ error: "too_large" }, 400);
     return mailErrorResponse(error);
   }
 }

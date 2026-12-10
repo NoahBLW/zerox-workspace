@@ -6,8 +6,9 @@ import { Dialog, DialogContent, DialogHeader } from "@repo/ui/dialog";
 import { InlineMessage } from "@repo/ui/inline-message";
 import { TextField } from "@repo/ui/text-field";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, ExternalLink, KeyRound, Plus } from "lucide-react";
+import { ChevronRight, ExternalLink, KeyRound, LogIn, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { mailKeys } from "@/lib/mail/client";
 import {
@@ -38,17 +39,31 @@ export function ConnectAccountButton({ variant = "primary" }: { variant?: "prima
   );
 }
 
+const SIGN_IN_NAMES = { google: "Google", microsoft: "Microsoft" } as const;
+type SignIn = keyof typeof SIGN_IN_NAMES;
+
+/** The link that starts signing in with Google or Microsoft; the server redirects to the provider. */
+export function signInHref(provider: SignIn, returnTo: string, options: { hint?: string; accountId?: string } = {}) {
+  const params = new URLSearchParams({ return: returnTo });
+  if (options.hint) params.set("hint", options.hint);
+  if (options.accountId) params.set("account", options.accountId);
+  return `/api/mail/oauth/${provider}/start?${params}`;
+}
+
 /**
  * Connecting a mail account in two steps: the address (settings are detected
- * on the server), then the app-specific password with instructions for the
- * provider. The connection is tested with the real servers before anything is
- * stored; errors say what went wrong and how to fix it.
+ * on the server), then either signing in with Google or Microsoft (Gmail API,
+ * Microsoft Graph) or the app-specific password with instructions for the
+ * provider. Password connections are tested with the real servers before
+ * anything is stored; errors say what went wrong and how to fix it.
  */
 export function ConnectAccountForm({ onDone }: { onDone?: (accountId: string) => void }) {
   const t = useTranslations("Mail");
   const id = useId();
   const mail = useOptionalMail();
   const queryClient = useQueryClient();
+  const pathname = usePathname();
+  const signIn = mail?.mailboxes.signIn ?? { google: false, microsoft: false };
 
   const [email, setEmail] = useState("");
   const [provider, setProvider] = useState<DetectedProvider | null>(null);
@@ -62,12 +77,17 @@ export function ConnectAccountForm({ onDone }: { onDone?: (accountId: string) =>
   const [showServers, setShowServers] = useState(false);
   const [pending, setPending] = useState<"detect" | "connect" | null>(null);
   const [error, setError] = useState<ConnectError | null>(null);
+  const [usePassword, setUsePassword] = useState(false);
   const passwordField = useRef<HTMLInputElement>(null);
+  const signInLink = useRef<HTMLAnchorElement>(null);
+  const signInWith = provider?.signIn && !usePassword ? provider.signIn : null;
 
-  // Step two: move focus to the password, the next thing to fill in.
+  // Step two: move focus to the next thing to do — the sign-in, or the password field.
   useEffect(() => {
-    if (provider) passwordField.current?.focus();
-  }, [provider]);
+    if (!provider) return;
+    if (signInWith) signInLink.current?.focus();
+    else passwordField.current?.focus();
+  }, [provider, signInWith]);
 
   const message = (code: ConnectError) => t(`errors.${code}` as "errors.failed");
 
@@ -88,7 +108,8 @@ export function ConnectAccountForm({ onDone }: { onDone?: (accountId: string) =>
     setSmtpHost(found.smtpHost);
     setSmtpPort(String(found.smtpPort));
     setShowServers(found.source === "guess" || !found.imapHost);
-    if (found.auth === "oauth" && found.id === "outlook") setError("oauth_required");
+    setUsePassword(false);
+    if (found.auth === "oauth" && found.id === "outlook" && !found.signIn) setError("oauth_required");
     if (found.auth === "unsupported") setError("unsupported_provider");
   };
 
@@ -119,31 +140,54 @@ export function ConnectAccountForm({ onDone }: { onDone?: (accountId: string) =>
   const blocked = error === "oauth_required" || error === "unsupported_provider";
   const appSpecific = provider?.auth === "appPassword";
 
+  const offered = (Object.keys(SIGN_IN_NAMES) as SignIn[]).filter((key) => signIn[key]);
+
   if (!provider) {
     return (
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void detect();
-        }}
-      >
-        <TextField
-          label={t("connect.email")}
-          type="email"
-          autoComplete="email"
-          placeholder={t("connect.emailPlaceholder")}
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          error={error ? message(error) : undefined}
-          required
-        />
-        <div className="flex justify-end">
-          <Button type="submit" variant="primary" disabled={pending !== null || !email.trim()}>
-            {pending === "detect" ? t("connect.detecting") : t("connect.continue")}
-          </Button>
-        </div>
-      </form>
+      <div className="flex flex-col gap-4">
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void detect();
+          }}
+        >
+          <TextField
+            label={t("connect.email")}
+            type="email"
+            autoComplete="email"
+            placeholder={t("connect.emailPlaceholder")}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            error={error ? message(error) : undefined}
+            required
+          />
+          <div className="flex justify-end">
+            <Button type="submit" variant="primary" disabled={pending !== null || !email.trim()}>
+              {pending === "detect" ? t("connect.detecting") : t("connect.continue")}
+            </Button>
+          </div>
+        </form>
+        {offered.length > 0 && (
+          <>
+            <div className="flex items-center gap-3 text-callout text-label-secondary" aria-hidden>
+              <span className="h-px flex-1 bg-separator" />
+              {t("connect.or")}
+              <span className="h-px flex-1 bg-separator" />
+            </div>
+            <div className="flex flex-col gap-2">
+              {offered.map((key) => (
+                <Button key={key} asChild variant="secondary">
+                  <a href={signInHref(key, pathname)}>
+                    <LogIn aria-hidden />
+                    {t("connect.continueWith", { provider: SIGN_IN_NAMES[key] })}
+                  </a>
+                </Button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     );
   }
 
@@ -180,7 +224,37 @@ export function ConnectAccountForm({ onDone }: { onDone?: (accountId: string) =>
 
       {error && <InlineMessage tone="error">{message(error)}</InlineMessage>}
 
-      {!blocked && (
+      {!blocked && signInWith && (
+        <>
+          <section aria-labelledby={`${id}-sign-in`} className="rounded-md border border-separator px-4 py-3">
+            <h3 id={`${id}-sign-in`} className="flex items-center gap-2 text-headline text-label">
+              <LogIn aria-hidden className="size-4 text-accent-text" />
+              {t("connect.signIn.title", { provider: SIGN_IN_NAMES[signInWith] })}
+            </h3>
+            <p className="mt-2 text-body text-label">
+              {t("connect.signIn.body", { provider: SIGN_IN_NAMES[signInWith], product: product.name })}
+            </p>
+            <p className="mt-2 text-callout text-label-secondary">
+              {t("connect.signIn.revoke", { provider: SIGN_IN_NAMES[signInWith] })}
+            </p>
+          </section>
+          <p className="text-callout text-label-secondary">{t("connect.privacy")}</p>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {provider.auth !== "oauth" || provider.id === "gmail" ? (
+              <Button type="button" variant="plain" onClick={() => setUsePassword(true)}>
+                {t("connect.useAppPassword")}
+              </Button>
+            ) : null}
+            <Button asChild variant="primary">
+              <a ref={signInLink} href={signInHref(signInWith, pathname, { hint: email.trim() })}>
+                {t("connect.continueWith", { provider: SIGN_IN_NAMES[signInWith] })}
+              </a>
+            </Button>
+          </div>
+        </>
+      )}
+
+      {!blocked && !signInWith && (
         <>
           {appSpecific && (
             <section aria-labelledby={`${id}-app-password`} className="rounded-md border border-separator px-4 py-3">
@@ -283,7 +357,12 @@ export function ConnectAccountForm({ onDone }: { onDone?: (accountId: string) =>
           </div>
 
           <p className="text-callout text-label-secondary">{t("connect.privacy")}</p>
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {provider.signIn && (
+              <Button type="button" variant="plain" onClick={() => setUsePassword(false)}>
+                {t("connect.useSignIn", { provider: SIGN_IN_NAMES[provider.signIn] })}
+              </Button>
+            )}
             <Button type="submit" variant="primary" disabled={pending !== null}>
               {pending === "connect" ? t("connect.connecting") : t("connect.connect")}
             </Button>

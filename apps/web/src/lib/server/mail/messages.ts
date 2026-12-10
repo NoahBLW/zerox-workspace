@@ -1,21 +1,46 @@
 import "server-only";
-import { readMessage, withImap, type MessageContent } from "@repo/integrations/mail/imap";
+import type { MessageContent } from "@repo/integrations/mail/imap";
 import { sanitizeEmailHtml } from "@repo/integrations/mail/sanitize";
 import { parseReferences } from "@repo/integrations/mail/threads";
 import type { Database } from "@repo/types/database";
 import type { MailAddress, MessageDetail, MessageListItem } from "@/lib/mail/types";
 import { openAccount, type Supabase } from "./accounts";
+import { readContent } from "./backend";
 
 export type MessageRow = Database["public"]["Tables"]["mail_messages"]["Row"];
 
 export const LIST_COLUMNS =
-  "id, account_id, folder_id, subject, from_name, from_address, to_addresses, received_at, snippet, is_seen, is_flagged, is_answered, is_draft, has_attachments";
+  "id, account_id, folder_id, message_id, subject, from_name, from_address, to_addresses, received_at, snippet, is_seen, is_flagged, is_answered, is_draft, has_attachments";
+
+/**
+ * One entry per message. Gmail lists a message in every label it carries, so
+ * the Inbox and All Mail hold the same message; a copy of a sent message can
+ * also arrive in the Inbox. Rows with the same Message-ID in one account are
+ * the same message: `prefer` picks which copy to keep (default: the first).
+ */
+export function uniqueMessages<T extends Pick<MessageRow, "id" | "account_id" | "message_id">>(
+  rows: T[],
+  prefer: (candidate: T, kept: T) => boolean = () => false,
+): T[] {
+  const kept = new Map<string, number>();
+  const result: T[] = [];
+  for (const row of rows) {
+    const key = row.message_id ? `${row.account_id}|${row.message_id}` : row.id;
+    const index = kept.get(key);
+    if (index === undefined) {
+      kept.set(key, result.length);
+      result.push(row);
+    } else if (prefer(row, result[index]!)) result[index] = row;
+  }
+  return result;
+}
 
 type ListRow = Pick<
   MessageRow,
   | "id"
   | "account_id"
   | "folder_id"
+  | "message_id"
   | "subject"
   | "from_name"
   | "from_address"
@@ -94,9 +119,7 @@ export async function loadContent(supabase: Supabase, userId: string, id: string
   if (hit) return { ...loaded, content: hit };
   const account = await openAccount(supabase, loaded.row.account_id);
   if (!account) return null;
-  const content = await withImap(account.imap, account.login, (client) =>
-    readMessage(client, loaded.folder.path, loaded.row.uid),
-  );
+  const content = await readContent(account, loaded.folder, loaded.row);
   if (!content) return null;
   remember(loaded.cacheKey, content);
   return { ...loaded, content };
@@ -140,6 +163,12 @@ export async function messageDetail(supabase: Supabase, userId: string, id: stri
     attachments: content.attachments
       .filter((a) => !a.inline || !a.contentId || !content.inlineImages[a.contentId])
       .map((a) => ({ part: a.part, filename: a.filename, contentType: a.contentType, size: a.size })),
-    thread: (thread.data ?? []).map(toListItem),
+    // The opened copy stands for its message; then a copy in the same folder.
+    thread: uniqueMessages(
+      thread.data ?? [],
+      (candidate, kept) =>
+        kept.id !== row.id &&
+        (candidate.id === row.id || (candidate.folder_id === row.folder_id && kept.folder_id !== row.folder_id)),
+    ).map(toListItem),
   };
 }

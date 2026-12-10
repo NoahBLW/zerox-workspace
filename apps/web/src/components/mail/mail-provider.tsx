@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TooltipProvider } from "@repo/ui/tooltip";
+import { useTranslations } from "next-intl";
 import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { MailApiError, mailApi, mailKeys } from "@/lib/mail/client";
 import type { MailboxesResponse } from "@/lib/mail/types";
@@ -78,6 +79,7 @@ function MailState({
   children: ReactNode;
 }) {
   const queryClient = useQueryClient();
+  const t = useTranslations("Mail");
   const { data: mailboxes } = useQuery({
     queryKey: mailKeys.mailboxes,
     queryFn: mailApi.mailboxes,
@@ -141,6 +143,26 @@ function MailState({
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [configured, hasAccounts, syncNow]);
+
+  // Back from signing in with Google or Microsoft: the callback reports the result in the URL once.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const connected = url.searchParams.get("mailConnected");
+    const error = url.searchParams.get("mailError");
+    if (!connected && !error) return;
+    url.searchParams.delete("mailConnected");
+    url.searchParams.delete("mailError");
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    const key = `errors.${error}` as "errors.failed";
+    const toast: ToastMessage = connected
+      ? { message: t("connect.signedIn") }
+      : { message: t.has(key) ? t(key) : t("errors.failed"), tone: "error" };
+    if (connected) void queryClient.invalidateQueries({ queryKey: ["mail"] });
+    // After this render: the result is an event from the redirect, shown once (the parameters are gone now).
+    window.setTimeout(() => setToast({ ...toast, key: Date.now() }), 0);
+    // Runs once per page load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const value: MailContextValue = {
     configured,

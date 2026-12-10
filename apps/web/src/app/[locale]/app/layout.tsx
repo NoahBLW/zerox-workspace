@@ -41,7 +41,7 @@ export default async function AppLayout({
   const mailConfigured = isMailConfigured();
   const mailboxes = mailConfigured
     ? await loadMailboxes(await createSupabaseServerClient())
-    : { accounts: [], folders: [] };
+    : { signIn: { google: false, microsoft: false }, accounts: [], folders: [] };
 
   // Client components in the app need translations; the marketing page ships none.
   return (

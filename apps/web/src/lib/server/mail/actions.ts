@@ -2,7 +2,8 @@
 
 import { verifySmtp } from "@repo/integrations/mail/smtp";
 import { detectProvider, suggestedUsername, type ProviderInfo } from "@repo/integrations/mail/providers";
-import { encryptSecret } from "@repo/integrations/mail/secrets";
+import { revokeToken } from "@repo/integrations/mail/oauth";
+import { decryptSecret, encryptSecret } from "@repo/integrations/mail/secrets";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { mailErrorCode } from "@/lib/server/api";
@@ -10,7 +11,9 @@ import { getSessionUser, withinRateLimit } from "@/lib/server/auth";
 import { createSupabaseServerClient } from "@/lib/server/supabase";
 import type { MailErrorCode } from "@/lib/mail/types";
 import { markAccount, openAccount, reconcileFolders, resolveEndpoints, verifyImap } from "./accounts";
-import { credentialsKey } from "./config";
+import { verifyAccount } from "./backend";
+import { SIGN_IN_FOR, credentialsKey, oauthEndpoints, signInOptions, type SignInProvider } from "./config";
+import { parseTokens, signInProviderOf } from "./tokens";
 
 /**
  * Account connection (setup assistant and Settings). The password is an
@@ -38,6 +41,8 @@ export interface DetectedProvider {
   smtpPort: number;
   /** "guess": the settings are a likely default, shown for confirmation. */
   source: "domain" | "mx" | "srv" | "guess";
+  /** Sign-in with the provider (Gmail API, Graph), when this server has it set up. */
+  signIn: SignInProvider | null;
 }
 
 const email = z
@@ -53,6 +58,7 @@ export async function detectMailProviderAction(
   if (!parsed.success) return { ok: false, error: "invalid_email" };
   if (!(await withinRateLimit("mail:detect", 30, 300))) return { ok: false, error: "rate_limited" };
   const { provider, source } = await detectProvider(parsed.data);
+  const signIn = provider.id === "gmail" || provider.id === "outlook" ? SIGN_IN_FOR[provider.id] : null;
   return {
     ok: true,
     provider: {
@@ -66,6 +72,7 @@ export async function detectMailProviderAction(
       smtpHost: provider.settings?.smtp.host ?? "",
       smtpPort: provider.settings?.smtp.port ?? 587,
       source,
+      signIn: signIn && signInOptions()[signIn] ? signIn : null,
     },
   };
 }
@@ -178,8 +185,7 @@ export async function testMailAccountAction(id: string): Promise<{ ok: true } | 
   try {
     const account = await openAccount(supabase, parsed.data);
     if (!account) return { ok: false, error: "not_found" };
-    await verifyImap(account.imap, account.login);
-    await verifySmtp(account.smtp, account.login);
+    await verifyAccount(account);
     await markAccount(supabase, parsed.data, null);
     revalidatePath("/", "layout");
     return { ok: true };
@@ -204,6 +210,8 @@ export async function updateMailPasswordAction(
   const supabase = await createSupabaseServerClient();
   const { data: row } = await supabase.from("mail_accounts").select("*").eq("id", parsed.data.id).maybeSingle();
   if (!row) return { ok: false, error: "not_found" };
+  // Accounts signed in with Google or Microsoft have no password here; they sign in again instead.
+  if (row.auth_method === "oauth") return { ok: false, error: "invalid_request" };
   try {
     const { imap, smtp } = await resolveEndpoints(row);
     const login = { username: row.username ?? row.email_address, password: parsed.data.password };
@@ -245,8 +253,29 @@ export async function removeMailAccountAction(id: string): Promise<{ ok: true } 
   const parsed = accountId.safeParse(id);
   if (!parsed.success) return { ok: false, error: "invalid_request" };
   const supabase = await createSupabaseServerClient();
+  await revokeGrant(supabase, parsed.data);
   const { error } = await supabase.from("mail_accounts").delete().eq("id", parsed.data);
   if (error) return { ok: false, error: "failed" };
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/**
+ * Ends the app's access at the provider when an OAuth account is removed
+ * (Google offers revocation; Microsoft accounts are disconnected under
+ * account.microsoft.com → Privacy → Apps and services). Best effort: the
+ * stored tokens are deleted with the account either way.
+ */
+async function revokeGrant(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>, id: string) {
+  const key = credentialsKey();
+  const { data: row } = await supabase.from("mail_accounts").select("*").eq("id", id).maybeSingle();
+  if (!key || row?.auth_method !== "oauth") return;
+  try {
+    const { data: payload } = await supabase.rpc("mail_credentials_get", { p_account_id: id });
+    if (!payload) return;
+    const tokens = parseTokens(decryptSecret(payload, key, id));
+    await revokeToken(oauthEndpoints(signInProviderOf(row)), tokens.refreshToken);
+  } catch {
+    // Nothing to revoke with: unreadable or already invalid tokens.
+  }
 }

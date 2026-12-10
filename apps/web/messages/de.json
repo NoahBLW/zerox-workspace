@@ -613,7 +613,7 @@
       "server_error": "Der Mail-Server hat einen Fehler gemeldet. Versuche es später noch einmal.",
       "rate_limited": "Zu viele Versuche in kurzer Zeit. Warte ein paar Minuten und versuche es dann erneut.",
       "mail_not_configured": "Mail ist auf diesem Server noch nicht eingerichtet (CREDENTIALS_KEY fehlt). Siehe Anleitung zum Selbsthosten.",
-      "oauth_required": "Outlook.com und Microsoft 365 erlauben nur die Anmeldung mit Microsoft. Diese Verbindung gibt es noch nicht; sie ist für einen späteren Schritt geplant.",
+      "oauth_required": "Outlook.com und Microsoft 365 erlauben nur die Anmeldung mit Microsoft, die auf diesem Server nicht eingerichtet ist. Der Betreiber des Servers kann sie aktivieren; siehe Anleitung zum Selbst-Hosten.",
       "unsupported_provider": "Proton Mail bietet IMAP nur über Proton Mail Bridge auf deinem eigenen Computer an, den diese Web-App nicht erreichen kann.",
       "already_connected": "Dieser Account ist bereits verbunden.",
       "invalid_email": "Gib eine gültige E-Mail-Adresse ein.",
@@ -625,7 +625,12 @@
       "no_folder": "Der Account hat auf dem Server kein passendes Postfach.",
       "not_signed_in": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
       "network": "Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.",
-      "failed": "Das hat nicht funktioniert. Versuche es erneut."
+      "failed": "Das hat nicht funktioniert. Versuche es erneut.",
+      "oauth_denied": "Der Zugriff wurde nicht erlaubt. Um den Account zu verbinden, erlaube den Zugriff auf der Seite des Anbieters.",
+      "oauth_scope_missing": "Der Zugriff auf deine E-Mails wurde nicht gewährt. Melde dich erneut an und lass die Berechtigung zum Lesen, Ordnen und Senden von E-Mails ausgewählt.",
+      "oauth_not_configured": "Die Anmeldung mit diesem Anbieter ist auf diesem Server nicht eingerichtet. Der Betreiber des Servers kann sie aktivieren; siehe Anleitung zum Selbst-Hosten.",
+      "oauth_wrong_account": "Du hast dich mit einem anderen Account angemeldet. Melde dich erneut mit dem Account an, den du erneuern möchtest.",
+      "oauth_expired": "Die Anmeldung wurde unterbrochen oder hat zu lange gedauert. Versuche es erneut."
     },
     "connect": {
       "title": "Mail-Account hinzufügen",
@@ -646,7 +651,7 @@
         },
         "icloudNote": "Gib hier niemals dein Apple Account-Passwort ein. App-spezifische Passwörter setzen die Zwei-Faktor-Authentifizierung voraus und lassen sich in deinem Apple Account jederzeit widerrufen.",
         "genericNote": "{provider} verlangt für Mail-Apps ein app-spezifisches Passwort. Erstelle eines in den Account-Einstellungen von {provider} und füge es unten ein.",
-        "gmailNote": "Erstelle in deinem Google-Konto ein App-Passwort (setzt die Bestätigung in zwei Schritten voraus) und füge es unten ein. Die Anmeldung mit Google ist für einen späteren Schritt geplant.",
+        "gmailNote": "Erstelle in deinem Google-Konto ein App-Passwort (setzt die Bestätigung in zwei Schritten voraus) und füge es unten ein.",
         "help": "Anleitung von {provider}"
       },
       "passwordAppSpecific": "App-spezifisches Passwort",
@@ -665,7 +670,17 @@
       "connect": "Account verbinden",
       "connecting": "Verbindung wird geprüft …",
       "connected": "{email} ist verbunden. Deine E-Mails werden geladen.",
-      "privacy": "Deine E-Mails bleiben auf den Servern deines Anbieters. Für eine schnelle Liste speichert dieser Workspace Absender, Betreff und eine kurze Vorschau jeder E-Mail; die vollständige E-Mail wird beim Öffnen geladen. Nichts wird an KI-Anbieter gesendet."
+      "privacy": "Deine E-Mails bleiben auf den Servern deines Anbieters. Für eine schnelle Liste speichert dieser Workspace Absender, Betreff und eine kurze Vorschau jeder E-Mail; die vollständige E-Mail wird beim Öffnen geladen. Nichts wird an KI-Anbieter gesendet.",
+      "or": "oder",
+      "continueWith": "Weiter mit {provider}",
+      "signedIn": "Account verbunden. Deine E-Mails werden geladen.",
+      "useAppPassword": "Stattdessen ein app-spezifisches Passwort verwenden",
+      "useSignIn": "Stattdessen mit {provider} anmelden",
+      "signIn": {
+        "title": "Mit {provider} anmelden",
+        "body": "{provider} fragt dich, ob {product} deine E-Mails lesen, ordnen und senden darf. Dein Passwort gibst du nur auf der Seite von {provider} ein; {product} sieht es nie.",
+        "revoke": "Du kannst den Zugriff jederzeit beenden: Entferne den Account hier oder in deinem {provider}-Konto."
+      }
     },
     "settings": {
       "title": "Mail-Accounts",
@@ -694,7 +709,10 @@
       "removeConfirm": "Entfernen",
       "cancel": "Abbrechen",
       "removed": "Account entfernt.",
-      "options": "Optionen für {email}"
+      "options": "Optionen für {email}",
+      "signInAgain": "Erneut anmelden",
+      "signedInWith": "Angemeldet mit {provider}",
+      "signInExpired": "{provider} akzeptiert die Anmeldung für diesen Account nicht mehr. Melde dich erneut an, damit deine E-Mails aktuell bleiben."
     },
     "setup": {
       "title": "E-Mails verbinden",

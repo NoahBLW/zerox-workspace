@@ -10,6 +10,7 @@ import type { OpenAccount, Supabase } from "./accounts";
  */
 export const ATTACHMENT_LIMIT_BYTES = 4 * 1024 * 1024;
 const MAX_ATTACHMENTS = 10;
+const MESSAGE_ID = /^[^\s<>]+@[^\s<>]+$/;
 
 const fields = z.object({
   accountId: z.uuid(),
@@ -90,9 +91,12 @@ export async function parseCompose(
     if (!original) return "not_found";
     if (original.message_id) {
       inReplyTo = original.message_id;
+      // Outlook accounts group by conversation id, which is not a Message-ID and never goes into a header.
       references = [
         ...new Set(
-          [original.thread_key, original.in_reply_to, original.message_id].filter((v): v is string => Boolean(v)),
+          [original.thread_key, original.in_reply_to, original.message_id].filter(
+            (v): v is string => typeof v === "string" && MESSAGE_ID.test(v),
+          ),
         ),
       ];
     }

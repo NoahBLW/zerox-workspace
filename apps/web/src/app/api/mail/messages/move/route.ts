@@ -1,8 +1,8 @@
-import { moveMessages, withImap } from "@repo/integrations/mail/imap";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { apiContext, apiError, apiJson, mailErrorResponse, parseJson } from "@/lib/server/api";
 import { openAccount } from "@/lib/server/mail/accounts";
+import { moveRows } from "@/lib/server/mail/backend";
 import { folderByRole } from "@/lib/server/mail/folders";
 
 export const maxDuration = 60;
@@ -28,9 +28,9 @@ export async function POST(request: NextRequest) {
   if (!rows?.length) return apiError("not_found", 404);
   const { data: sources } = await supabase
     .from("mail_folders")
-    .select("id, path")
+    .select("*")
     .in("id", [...new Set(rows.map((r) => r.folder_id))]);
-  const pathOf = new Map((sources ?? []).map((f) => [f.id, f.path]));
+  const folderOf = new Map((sources ?? []).map((f) => [f.id, f]));
 
   const moved: { id: string | null; from: string }[] = [];
   try {
@@ -52,39 +52,52 @@ export async function POST(request: NextRequest) {
       const own = rows.filter((r) => r.account_id === accountId && r.folder_id !== destination.id);
 
       for (const folderId of new Set(own.map((r) => r.folder_id))) {
+        const source = folderOf.get(folderId);
+        if (!source) continue;
         const group = own.filter((r) => r.folder_id === folderId);
-        const uidMap = await withImap(account.imap, account.login, (client) =>
-          moveMessages(
-            client,
-            pathOf.get(folderId) ?? "INBOX",
-            group.map((r) => r.uid),
-            destination.path,
-          ),
-        );
-        // Show the result right away: copy the stored metadata to the new place when the server reported the new UID.
-        const copies = group
-          .filter((r) => uidMap[r.uid])
-          .map(({ id: _id, user_id: _user, search: _search, folder_id: _folder, uid, ...rest }) => ({
-            ...rest,
-            folder_id: destination.id,
-            uid: uidMap[uid]!,
-          }));
-        const { data: inserted } = copies.length
-          ? await supabase
-              .from("mail_messages")
-              .upsert(copies, { onConflict: "folder_id,uid", ignoreDuplicates: true })
-              .select("id, uid")
-          : { data: [] };
-        await supabase
+        const result = await moveRows(account, source, group, destination);
+        // Show the result right away: copy the stored metadata to the new place when the server reported the new identity.
+        const copies = group.flatMap(({ id, user_id: _user, search: _search, folder_id: _folder, ...rest }) => {
+          const identity = result.moved.get(id);
+          return identity ? [{ ...rest, ...identity, folder_id: destination.id }] : [];
+        });
+        const byUid = copies.filter((c) => c.uid !== null);
+        const byRemote = copies.filter((c) => c.remote_id !== null);
+        if (byUid.length)
+          await supabase.from("mail_messages").upsert(byUid, { onConflict: "folder_id,uid", ignoreDuplicates: true });
+        if (byRemote.length)
+          await supabase
+            .from("mail_messages")
+            .upsert(byRemote, { onConflict: "folder_id,remote_id", ignoreDuplicates: true });
+        // Ids of the copies, including ones that were already stored there (Gmail's All Mail).
+        const [uids, remoteIds] = [byUid.map((c) => c.uid!), byRemote.map((c) => c.remote_id!)];
+        const { data: placed } = await supabase
           .from("mail_messages")
-          .delete()
-          .in(
-            "id",
-            group.map((r) => r.id),
+          .select("id, uid, remote_id")
+          .eq("folder_id", destination.id)
+          .or(
+            [
+              uids.length ? `uid.in.(${uids.join(",")})` : null,
+              remoteIds.length ? `remote_id.in.(${remoteIds.map((id) => `"${id}"`).join(",")})` : null,
+            ]
+              .filter(Boolean)
+              .join(",") || "id.is.null",
           );
+        if (!result.sourceKeepsCopy) {
+          await supabase
+            .from("mail_messages")
+            .delete()
+            .in(
+              "id",
+              group.map((r) => r.id),
+            );
+        }
         for (const r of group) {
-          const newUid = uidMap[r.uid];
-          moved.push({ id: inserted?.find((i) => i.uid === newUid)?.id ?? null, from: folderId });
+          const identity = result.moved.get(r.id);
+          const copy = identity
+            ? placed?.find((p) => (identity.uid !== null ? p.uid === identity.uid : p.remote_id === identity.remote_id))
+            : undefined;
+          moved.push({ id: copy?.id ?? null, from: folderId });
         }
       }
     }

@@ -613,7 +613,7 @@
       "server_error": "The mail server reported an error. Try again later.",
       "rate_limited": "Too many attempts in a short time. Wait a few minutes, then try again.",
       "mail_not_configured": "Mail isn’t set up on this server yet (CREDENTIALS_KEY is missing). See the self-hosting guide.",
-      "oauth_required": "Outlook.com and Microsoft 365 only allow signing in with Microsoft. That connection isn’t available yet; it’s planned for a later step.",
+      "oauth_required": "Outlook.com and Microsoft 365 only allow signing in with Microsoft, which isn’t set up on this server. The server operator can enable it; see the self-hosting guide.",
       "unsupported_provider": "Proton Mail only offers IMAP through Proton Mail Bridge on your own computer, which this web app can’t reach.",
       "already_connected": "This account is already connected.",
       "invalid_email": "Enter a valid email address.",
@@ -625,7 +625,12 @@
       "no_folder": "The account has no matching mailbox on the server.",
       "not_signed_in": "Your session has ended. Sign in again.",
       "network": "No connection. Check your internet connection and try again.",
-      "failed": "That didn’t work. Try again."
+      "failed": "That didn’t work. Try again.",
+      "oauth_denied": "Access wasn’t allowed. To connect the account, allow access on the provider’s page.",
+      "oauth_scope_missing": "Access to your mail wasn’t granted. Sign in again and leave the permission to read, organize and send mail selected.",
+      "oauth_not_configured": "Signing in with this provider isn’t set up on this server. The server operator can enable it; see the self-hosting guide.",
+      "oauth_wrong_account": "You signed in with a different account. Sign in again with the account you want to renew.",
+      "oauth_expired": "The sign-in was interrupted or took too long. Try again."
     },
     "connect": {
       "title": "Add Mail Account",
@@ -646,7 +651,7 @@
         },
         "icloudNote": "Never enter your Apple Account password here. App-specific passwords need two-factor authentication and can be revoked at any time in your Apple Account.",
         "genericNote": "{provider} requires an app-specific password for mail apps. Create one in your {provider} account settings and paste it below.",
-        "gmailNote": "Create an app password in your Google Account (requires 2-Step Verification) and paste it below. Signing in with Google is planned for a later step.",
+        "gmailNote": "Create an app password in your Google Account (requires 2-Step Verification) and paste it below.",
         "help": "Instructions from {provider}"
       },
       "passwordAppSpecific": "App-Specific Password",
@@ -665,7 +670,17 @@
       "connect": "Connect Account",
       "connecting": "Checking Connection…",
       "connected": "{email} is connected. Your mail is loading.",
-      "privacy": "Your mail stays on your provider’s servers. For a fast list, this workspace keeps the sender, subject and a short preview of each message; the full message is loaded when you open it. Nothing is sent to AI providers."
+      "privacy": "Your mail stays on your provider’s servers. For a fast list, this workspace keeps the sender, subject and a short preview of each message; the full message is loaded when you open it. Nothing is sent to AI providers.",
+      "or": "or",
+      "continueWith": "Continue with {provider}",
+      "signedIn": "Account connected. Your mail is loading.",
+      "useAppPassword": "Use an App-Specific Password Instead",
+      "useSignIn": "Sign In with {provider} Instead",
+      "signIn": {
+        "title": "Sign In with {provider}",
+        "body": "{provider} asks whether {product} may read, organize and send your mail. You enter your password only on {provider}’s own page; {product} never sees it.",
+        "revoke": "You can end the access at any time: remove the account here or in your {provider} account."
+      }
     },
     "settings": {
       "title": "Mail Accounts",
@@ -694,7 +709,10 @@
       "removeConfirm": "Remove",
       "cancel": "Cancel",
       "removed": "Account removed.",
-      "options": "Options for {email}"
+      "options": "Options for {email}",
+      "signInAgain": "Sign In Again",
+      "signedInWith": "Signed in with {provider}",
+      "signInExpired": "{provider} no longer accepts the sign-in for this account. Sign in again to keep your mail up to date."
     },
     "setup": {
       "title": "Connect Your Mail",

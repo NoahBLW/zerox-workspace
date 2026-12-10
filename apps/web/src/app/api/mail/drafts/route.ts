@@ -1,9 +1,8 @@
-import { appendMessage, withImap } from "@repo/integrations/mail/imap";
 import { snippetFrom } from "@repo/integrations/mail/sanitize";
-import { buildMessage, newMessageId } from "@repo/integrations/mail/smtp";
 import type { NextRequest } from "next/server";
 import { apiContext, apiError, apiJson, mailErrorResponse } from "@/lib/server/api";
 import { openAccount } from "@/lib/server/mail/accounts";
+import { TooLargeError, saveDraftRemote } from "@/lib/server/mail/backend";
 import { parseCompose } from "@/lib/server/mail/compose";
 import { removeDraft } from "@/lib/server/mail/drafts";
 import { folderByRole } from "@/lib/server/mail/folders";
@@ -27,20 +26,25 @@ export async function POST(request: NextRequest) {
     const drafts = await folderByRole(supabase, account.row.id, "drafts");
     if (!drafts) return apiError("no_folder", 409);
 
-    const messageId = newMessageId(account.row.email_address.split("@")[1] ?? "");
-    const raw = await buildMessage(message, { messageId, keepBcc: true });
-    const uid = await withImap(account.imap, account.login, (client) =>
-      appendMessage(client, drafts.path, raw, ["\\Draft", "\\Seen"]),
-    );
+    let replyToRemoteId: string | null = null;
+    if (compose.replyToId) {
+      const { data: original } = await supabase
+        .from("mail_messages")
+        .select("remote_id")
+        .eq("id", compose.replyToId)
+        .maybeSingle();
+      replyToRemoteId = original?.remote_id ?? null;
+    }
+    const { identity, messageId, size } = await saveDraftRemote(account, drafts, message, replyToRemoteId);
 
     let draftId: string | null = null;
-    if (uid) {
+    if (identity) {
       const { data } = await supabase
         .from("mail_messages")
         .insert({
           account_id: account.row.id,
           folder_id: drafts.id,
-          uid,
+          ...identity,
           message_id: messageId,
           thread_key: message.references?.[0] ?? messageId,
           in_reply_to: message.inReplyTo ?? null,
@@ -54,7 +58,7 @@ export async function POST(request: NextRequest) {
           is_seen: true,
           is_draft: true,
           has_attachments: message.attachments.length > 0,
-          size_bytes: raw.length,
+          size_bytes: size,
         })
         .select("id")
         .single();
@@ -63,6 +67,7 @@ export async function POST(request: NextRequest) {
     if (compose.draftId) await removeDraft(supabase, account, compose.draftId).catch(() => undefined);
     return apiJson({ draftId });
   } catch (error) {
+    if (error instanceof TooLargeError) return apiJson({ error: "too_large" }, 400);
     return mailErrorResponse(error);
   }
 }

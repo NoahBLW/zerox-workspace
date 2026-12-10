@@ -1,8 +1,8 @@
-import { streamAttachment } from "@repo/integrations/mail/imap";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { apiContext, apiError, mailErrorResponse } from "@/lib/server/api";
 import { openAccount } from "@/lib/server/mail/accounts";
+import { openAttachment } from "@/lib/server/mail/backend";
 import { loadMessage } from "@/lib/server/mail/messages";
 
 export const maxDuration = 60;
@@ -39,14 +39,7 @@ export async function GET(request: NextRequest, { params }: Params) {
   try {
     const account = await openAccount(context.supabase, loaded.row.account_id);
     if (!account) return apiError("not_found", 404);
-    const file = await streamAttachment(
-      account.imap,
-      account.login,
-      loaded.folder.path,
-      loaded.row.uid,
-      part.data,
-      MAX_BYTES,
-    );
+    const file = await openAttachment(account, loaded.folder, loaded.row, part.data, MAX_BYTES);
     if (!file) return apiError("not_found", 404);
     return new Response(file.stream, {
       headers: {

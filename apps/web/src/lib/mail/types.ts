@@ -14,6 +14,8 @@ export interface MailAddress {
 export interface MailAccountView {
   id: string;
   provider: MailProviderId;
+  /** "oauth": signed in with Google or Microsoft (Gmail API, Graph); "password": IMAP/SMTP. */
+  authMethod: "password" | "oauth";
   emailAddress: string;
   displayName: string | null;
   senderName: string | null;
@@ -34,6 +36,8 @@ export interface MailFolderView {
 }
 
 export interface MailboxesResponse {
+  /** Sign-in options this server offers (an OAuth client is configured). */
+  signIn: { google: boolean; microsoft: boolean };
   accounts: MailAccountView[];
   folders: MailFolderView[];
 }
@@ -110,4 +114,10 @@ export type MailErrorCode =
   | "too_large"
   | "no_folder"
   | "network"
+  | "oauth_denied"
+  | "oauth_scope_missing"
+  | "oauth_not_configured"
+  | "oauth_wrong_account"
+  | "oauth_expired"
+  | "already_connected"
   | "failed";

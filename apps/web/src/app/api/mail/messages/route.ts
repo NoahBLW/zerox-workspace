@@ -1,11 +1,11 @@
-import { setFlags, withImap } from "@repo/integrations/mail/imap";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import type { MessageListResponse } from "@/lib/mail/types";
 import { apiContext, apiError, apiJson, mailErrorResponse, parseJson } from "@/lib/server/api";
 import { openAccount } from "@/lib/server/mail/accounts";
+import { changeFlags } from "@/lib/server/mail/backend";
 import { searchQuery } from "@/lib/mail/search";
-import { LIST_COLUMNS, toListItem } from "@/lib/server/mail/messages";
+import { LIST_COLUMNS, toListItem, uniqueMessages } from "@/lib/server/mail/messages";
 
 const PAGE = 60;
 
@@ -54,11 +54,12 @@ export async function GET(request: NextRequest) {
     .order("id", { ascending: false })
     .limit(PAGE);
   if (error) return apiError("failed", 500);
-  const items = (data ?? []).map(toListItem);
-  const last = items.at(-1);
+  const rows = data ?? [];
+  const last = rows.at(-1);
   const body: MessageListResponse = {
-    items,
-    next: items.length === PAGE && last ? `${last.receivedAt}|${last.id}` : null,
+    // Views across folders (Flagged, search in all mailboxes) would otherwise show Gmail messages twice.
+    items: uniqueMessages(rows).map(toListItem),
+    next: rows.length === PAGE && last ? `${last.received_at}|${last.id}` : null,
   };
   return apiJson(body);
 }
@@ -81,26 +82,25 @@ export async function PATCH(request: NextRequest) {
 
   const { data: rows } = await supabase
     .from("mail_messages")
-    .select("id, uid, account_id, folder_id")
+    .select("id, uid, remote_id, account_id, folder_id")
     .in("id", body.ids);
   if (!rows?.length) return apiError("not_found", 404);
   const { data: folders } = await supabase
     .from("mail_folders")
-    .select("id, path")
+    .select("*")
     .in("id", [...new Set(rows.map((r) => r.folder_id))]);
-  const pathOf = new Map((folders ?? []).map((f) => [f.id, f.path]));
+  const folderOf = new Map((folders ?? []).map((f) => [f.id, f]));
 
   try {
     for (const accountId of new Set(rows.map((r) => r.account_id))) {
       const account = await openAccount(supabase, accountId);
       if (!account) return apiError("not_found", 404);
       const own = rows.filter((r) => r.account_id === accountId);
-      await withImap(account.imap, account.login, async (client) => {
-        for (const folderId of new Set(own.map((r) => r.folder_id))) {
-          const uids = own.filter((r) => r.folder_id === folderId).map((r) => r.uid);
-          await setFlags(client, pathOf.get(folderId) ?? "INBOX", uids, { seen: body.seen, flagged: body.flagged });
-        }
+      const groups = [...new Set(own.map((r) => r.folder_id))].flatMap((folderId) => {
+        const folder = folderOf.get(folderId);
+        return folder ? [{ folder, rows: own.filter((r) => r.folder_id === folderId) }] : [];
       });
+      await changeFlags(account, groups, { seen: body.seen, flagged: body.flagged });
     }
   } catch (error) {
     return mailErrorResponse(error);

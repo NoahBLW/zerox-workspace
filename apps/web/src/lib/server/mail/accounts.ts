@@ -1,11 +1,15 @@
 import "server-only";
+import type { ApiFolder, ApiMailbox } from "@repo/integrations/mail/api-mailbox";
+import { GmailMailbox } from "@repo/integrations/mail/gmail";
+import { GraphMailbox } from "@repo/integrations/mail/graph";
 import { listFolders, withImap, type MailLogin, type RemoteFolder } from "@repo/integrations/mail/imap";
 import { NetworkGuardError, resolveMailEndpoint, type ResolvedEndpoint } from "@repo/integrations/mail/network-guard";
 import { decryptSecret } from "@repo/integrations/mail/secrets";
 import type { Database } from "@repo/types/database";
 import type { MailAccountView, MailFolderView, MailboxesResponse, MailProviderId } from "@/lib/mail/types";
 import type { createSupabaseServerClient } from "@/lib/server/supabase";
-import { credentialsKey, guardOptions } from "./config";
+import { apiBaseUrl, credentialsKey, guardOptions, signInOptions } from "./config";
+import { accessTokenFor, parseTokens } from "./tokens";
 
 export type Supabase = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 export type AccountRow = Database["public"]["Tables"]["mail_accounts"]["Row"];
@@ -18,18 +22,32 @@ export class MailConfigError extends Error {
   }
 }
 
-/** Everything needed to talk to one account's servers, for the duration of a request. */
-export interface OpenAccount {
+/**
+ * Everything needed to talk to one account's servers, for the duration of a
+ * request: IMAP/SMTP with a password, or a provider API (Gmail, Graph) with
+ * OAuth tokens.
+ */
+export type OpenAccount = ImapAccount | ApiAccount;
+
+export interface ImapAccount {
+  kind: "imap";
   row: AccountRow;
   login: MailLogin;
   imap: ResolvedEndpoint;
   smtp: ResolvedEndpoint;
 }
 
+export interface ApiAccount {
+  kind: "api";
+  row: AccountRow;
+  mailbox: ApiMailbox;
+}
+
 export function toAccountView(row: AccountRow): MailAccountView {
   return {
     id: row.id,
     provider: row.provider as MailProviderId,
+    authMethod: row.auth_method as MailAccountView["authMethod"],
     emailAddress: row.email_address,
     displayName: row.display_name,
     senderName: row.sender_name,
@@ -54,6 +72,7 @@ export async function loadMailboxes(supabase: Supabase): Promise<MailboxesRespon
     return ra - rb || a.path.localeCompare(b.path);
   });
   return {
+    signIn: signInOptions(),
     accounts: (accounts.data ?? []).map(toAccountView),
     folders: sorted.map((f): MailFolderView => ({
       id: f.id,
@@ -86,9 +105,17 @@ export async function openAccount(supabase: Supabase, accountId: string): Promis
   if (!row) return null;
   const { data: payload } = await supabase.rpc("mail_credentials_get", { p_account_id: accountId });
   if (!payload) return null;
-  const password = decryptSecret(payload, key, accountId);
+  const secret = decryptSecret(payload, key, accountId);
+  if (row.auth_method === "oauth") {
+    const accessToken = accessTokenFor(supabase, row, parseTokens(secret), key);
+    const mailbox =
+      row.provider === "gmail"
+        ? new GmailMailbox({ accessToken, baseUrl: apiBaseUrl("gmail") })
+        : new GraphMailbox({ accessToken, baseUrl: apiBaseUrl("graph") });
+    return { kind: "api", row, mailbox };
+  }
   const { imap, smtp } = await resolveEndpoints(row);
-  return { row, login: { username: row.username ?? row.email_address, password }, imap, smtp };
+  return { kind: "imap", row, login: { username: row.username ?? row.email_address, password: secret }, imap, smtp };
 }
 
 export async function markAccount(supabase: Supabase, accountId: string, error: string | null) {
@@ -103,7 +130,7 @@ export async function markAccount(supabase: Supabase, accountId: string, error: 
 }
 
 /** Brings the stored folder list in line with the server: new folders are added, renamed roles updated, removed ones deleted. */
-export async function reconcileFolders(supabase: Supabase, accountId: string, remote: RemoteFolder[]) {
+export async function reconcileFolders(supabase: Supabase, accountId: string, remote: (RemoteFolder | ApiFolder)[]) {
   const { data: stored } = await supabase.from("mail_folders").select("*").eq("account_id", accountId);
   const byPath = new Map((stored ?? []).map((f) => [f.path, f]));
   const selectable = remote.filter((f) => f.selectable);
@@ -111,12 +138,28 @@ export async function reconcileFolders(supabase: Supabase, accountId: string, re
 
   const inserts = selectable
     .filter((f) => !byPath.has(f.path))
-    .map((f) => ({ account_id: accountId, path: f.path.slice(0, 512), name: f.name.slice(0, 256), role: f.role }));
+    .map((f) => ({
+      account_id: accountId,
+      path: f.path.slice(0, 512),
+      name: f.name.slice(0, 256),
+      role: f.role,
+      remote_id: "remoteId" in f ? f.remoteId : null,
+    }));
   if (inserts.length) await supabase.from("mail_folders").insert(inserts);
 
   for (const folder of selectable) {
     const existing = byPath.get(folder.path);
-    if (existing && (existing.role !== folder.role || existing.name !== folder.name)) {
+    if (!existing) continue;
+    const remoteId = "remoteId" in folder ? folder.remoteId : null;
+    if (remoteId !== existing.remote_id) {
+      // A different folder under the same name: what is stored belongs to the old one.
+      await supabase.from("mail_messages").delete().eq("folder_id", existing.id);
+      await supabase
+        .from("mail_folders")
+        .update({ remote_id: remoteId, sync_token: null, history_complete: false })
+        .eq("id", existing.id);
+    }
+    if (existing.role !== folder.role || existing.name !== folder.name) {
       await supabase
         .from("mail_folders")
         .update({ role: folder.role, name: folder.name.slice(0, 256) })

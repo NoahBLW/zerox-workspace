@@ -96,7 +96,7 @@ export default async function SetupPage({ params, searchParams }: Props) {
                 initialMailboxes={
                   isMailConfigured()
                     ? await loadMailboxes(await createSupabaseServerClient())
-                    : { accounts: [], folders: [] }
+                    : { signIn: { google: false, microsoft: false }, accounts: [], folders: [] }
                 }
               />
             )}
