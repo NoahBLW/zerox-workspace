@@ -54,6 +54,7 @@ Do not build UI that pretends to work. A module is shown as available only when 
 - Every UI string goes into both `apps/web/messages/en.json` and `de.json` (a test enforces parity). English UI: title-style capitalization for buttons, menu items and titles.
 - Keyboard shortcuts are defined only in `packages/core/src/shortcuts.ts`; respect standard platform shortcuts.
 - Validate all untrusted input at server boundaries with Zod (from phase 2). Received mail is untrusted data and must never trigger actions or agent instructions.
+- Mail (phase 3): protocol code lives in `packages/integrations` (Node only, never imported by client components). Every connection to a user-entered server goes through `resolveMailEndpoint` (SSRF guard); credentials are only stored encrypted via `encryptSecret`; received HTML is only shown through the sandboxed body route. Tests use synthetic GreenMail mailboxes, never real accounts.
 - Next.js 16 differs from older versions (e.g. `proxy.ts` instead of `middleware.ts`, async `params`). Check `node_modules/next/dist/docs/` — see `apps/web/AGENTS.md`.
 
 ## 6. Commands
@@ -63,6 +64,7 @@ npm run dev            # web app on :3000
 npm run check          # typecheck + lint + format check + unit tests + privacy check + build
 npm run db:start       # local Supabase (Docker); then npm run db:env
 npm run test:db        # pgTAP security checks + two-account isolation tests
+npm run mail:start     # GreenMail test mail server (Docker, 127.0.0.1); then npm run test:mail
 npm run test:e2e       # Playwright desktop + mobile, incl. axe accessibility checks
 npm run screenshots    # regenerate docs/screenshots (synthetic UI only)
 npm run secrets:scan   # gitleaks over history and working tree

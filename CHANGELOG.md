@@ -4,6 +4,28 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-10 — Phase 3, part 1: Mail with iCloud and IMAP
+
+Phase 3 is in progress: IMAP accounts work end to end; Gmail sign-in with Google and Outlook follow.
+
+### Added
+
+- Mail accounts over IMAP/SMTP: iCloud Mail (also with custom domains, detected by MX records), Gmail with an app password, and any provider with encrypted IMAP and SMTP. Settings are detected from the address (known providers, MX and SRV records) and can be edited; the connection is tested with the real servers before anything is stored.
+- Step-by-step instructions for app-specific passwords in the account assistant; the app never asks for an Apple Account password.
+- Unified inbox in three columns (mailboxes in the sidebar, message list, reader) that becomes one pane at a time on narrow windows; All Inboxes, Flagged and every folder of every account.
+- Reading with conversations (Message-ID/References), plain text and HTML mail, attachments as downloads, read status, flags, Archive, Move to Trash and Move To with Undo, and replies, Reply All, forwarding and drafts in the composer (plain text, attachments up to 4 MB).
+- Search by prefix over sender, subject and preview, across all mailboxes or the current one.
+- Bounded, incremental sync (UIDVALIDITY, UIDNEXT, CONDSTORE) on open, every three minutes while the app is visible, and on request; older mail loads in batches.
+- Settings › Mail Accounts: check a connection, update the password or sender name, remove an account (mail on the provider's servers is not touched). A mail step in the setup assistant.
+- Security: credentials encrypted with AES-256-GCM and an application key outside the database, bound to their account; SSRF protection for user-entered servers (public addresses and encrypted mail ports only, connection to the checked address); received HTML sanitized and shown in a sandboxed frame without scripts and with its own Content-Security-Policy; remote images blocked until requested; rate limits on connecting, syncing and sending.
+- Data export now includes mail accounts, folders and message metadata, read page by page.
+- Tests: unit tests for encryption, network guard, provider detection, threading and sanitizing; integration tests against a real IMAP/SMTP server (GreenMail in Docker, synthetic mailboxes); database isolation and pgTAP checks for every mail table and function; an end-to-end test of the whole mail flow including accessibility.
+
+### Changed
+
+- The inbox is available; the roadmap marks phase 3 as in progress.
+- Increased-contrast appearance: stronger red for destructive and draft labels.
+
 ## [0.2.0] — 2026-12-09 — Phase 2: Accounts and setup
 
 ### Added

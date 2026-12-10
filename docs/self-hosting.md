@@ -49,20 +49,34 @@ Run it behind a reverse proxy that terminates TLS (Caddy, nginx, Traefik). The a
 
 ## Environment
 
-| Variable                   | Required    | Since | Purpose                                                                                        |
-| -------------------------- | ----------- | ----- | ---------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`     | recommended | 0.1.0 | Public base URL for metadata and e-mail links. On Vercel it defaults to the production domain. |
-| `SUPABASE_URL`             | yes         | 0.2.0 | Supabase project URL. `NEXT_PUBLIC_SUPABASE_URL` is accepted too.                              |
-| `SUPABASE_PUBLISHABLE_KEY` | yes         | 0.2.0 | Publishable (anon) key. `SUPABASE_ANON_KEY` is accepted too.                                   |
-| `SUPABASE_SECRET_KEY`      | yes         | 0.2.0 | Secret (service role) key, used only for account deletion. `SUPABASE_SERVICE_ROLE_KEY` works.  |
-| `SIGNUP_MODE`              | no          | 0.2.0 | `open` (default) or `allowlist`.                                                               |
-| `SIGNUP_ALLOWLIST`         | no          | 0.2.0 | Comma-separated addresses allowed to sign up in allowlist mode.                                |
+| Variable                       | Required            | Since | Purpose                                                                                           |
+| ------------------------------ | ------------------- | ----- | ------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`         | recommended         | 0.1.0 | Public base URL for metadata and e-mail links. On Vercel it defaults to the production domain.    |
+| `SUPABASE_URL`                 | yes                 | 0.2.0 | Supabase project URL. `NEXT_PUBLIC_SUPABASE_URL` is accepted too.                                 |
+| `SUPABASE_PUBLISHABLE_KEY`     | yes                 | 0.2.0 | Publishable (anon) key. `SUPABASE_ANON_KEY` is accepted too.                                      |
+| `SUPABASE_SECRET_KEY`          | yes                 | 0.2.0 | Secret (service role) key, used only for account deletion. `SUPABASE_SERVICE_ROLE_KEY` works.     |
+| `SIGNUP_MODE`                  | no                  | 0.2.0 | `open` (default) or `allowlist`.                                                                  |
+| `SIGNUP_ALLOWLIST`             | no                  | 0.2.0 | Comma-separated addresses allowed to sign up in allowlist mode.                                   |
+| `CREDENTIALS_KEY`              | for mail            | 0.3.0 | 32 random bytes, base64. Encrypts stored mail passwords. Without it, mail shows as not set up.    |
+| `MAIL_ALLOW_LOCAL_TEST_SERVER` | never in production | 0.3.0 | `true` only for development and CI with the local GreenMail server; Vercel production ignores it. |
 
 Server-side secrets (added in later phases) are never prefixed with `NEXT_PUBLIC_`, so they cannot end up in the browser bundle.
 
+## Mail (since 0.3.0)
+
+Generate the key once and keep it stable and secret — it never goes into the repository or the database:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Set it as `CREDENTIALS_KEY` (on Vercel: a sensitive environment variable for Production). If the key changes or is lost, stored mail passwords can no longer be decrypted and every account has to be reconnected; if it ever leaks, replace it and ask everyone to create new app-specific passwords.
+
+Mail servers are reached from the server, never from the browser. Your host must allow outbound connections to IMAP (993/143) and SMTP (465/587).
+
 ## Coming with later phases
 
-- **Phase 3:** create your own Google Cloud OAuth client (Gmail API) and Microsoft Entra app registration (Graph), with your instance's redirect URLs. Google requires OAuth verification before a public app can request Gmail scopes for arbitrary users; a personal instance can stay in "testing" mode with listed test users.
+- **Phase 3, next part:** create your own Google Cloud OAuth client (Gmail API) and Microsoft Entra app registration (Graph), with your instance's redirect URLs. Google requires OAuth verification before a public app can request Gmail scopes for arbitrary users; a personal instance can stay in "testing" mode with listed test users.
 - **Phase 5:** point the Connect companion at your instance URL during pairing.
 
 ## Operator checklist

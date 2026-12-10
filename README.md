@@ -2,13 +2,16 @@
 
 An open-source personal workspace for mail, AI and software projects — keyboard-first, private by design, and self-hostable.
 
-> **Status: in development.** Phases 1 (foundation) and 2 (accounts) of 8 are complete: sign-up, strict per-account isolation in the database, setup assistant, settings sync, data export and account deletion. Live preview: <https://zerox-workspace.vercel.app>. Mail, AI chat, the desktop companion and projects follow in later phases — see the [roadmap](docs/roadmap.md). Nothing in the app is presented as working before it is.
+> **Status: in development.** Phases 1 (foundation) and 2 (accounts) of 8 are complete, and phase 3 (mail) is under way: iCloud Mail and other IMAP accounts work end to end; Gmail with Google sign-in and Outlook follow. Live preview: <https://zerox-workspace.vercel.app>. AI chat, the desktop companion and projects follow in later phases — see the [roadmap](docs/roadmap.md). Nothing in the app is presented as working before it is.
 >
 > "ZeroX Workspace" is a working title. The product name lives in one file ([`packages/core/src/product.ts`](packages/core/src/product.ts)) so it can change before the public launch.
 
-| Light                                                              | Dark                                                                           |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| ![Settings, light appearance](docs/screenshots/settings-light.png) | ![Command palette, dark appearance](docs/screenshots/command-palette-dark.png) |
+| Light                                                                            | Dark                                                                           |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| ![Inbox with a message open, light appearance](docs/screenshots/inbox-light.png) | ![Inbox with a message open, dark appearance](docs/screenshots/inbox-dark.png) |
+| ![Replying to a message](docs/screenshots/compose-light.png)                     | ![Command palette, dark appearance](docs/screenshots/command-palette-dark.png) |
+
+All screenshots show invented people at reserved `.test` addresses on a local test mail server.
 
 ## What it will be
 
@@ -20,6 +23,7 @@ An open-source personal workspace for mail, AI and software projects — keyboar
 
 ## What works today
 
+- Mail: iCloud Mail (with app-specific passwords, also on custom domains), Gmail with an app password, and any IMAP/SMTP account; All Inboxes, Flagged and every folder; conversations, reading HTML mail in a sandbox, attachments, flags, Archive and Trash with Undo, reply, forward, drafts, search. Credentials are encrypted; message bodies are not stored.
 - Accounts: sign-up with e-mail confirmation, sign-in, password reset, setup assistant, data export and account deletion.
 - Strict per-account isolation enforced in the database (Row Level Security) and tested with two real accounts.
 
@@ -33,7 +37,7 @@ An open-source personal workspace for mail, AI and software projects — keyboar
 ## Tech stack
 
 Next.js 16 (App Router, React 19, React Compiler) · TypeScript 6 (strict) · Tailwind CSS 4 · Radix UI · Lucide · next-intl · Supabase (Auth, Postgres with Row Level Security) · Zod · Vitest · pgTAP · Playwright + axe-core · ESLint 10 · gitleaks.
-Planned: TanStack Query where client-side data fetching needs it, Tauri for the companion.
+Mail: ImapFlow, Nodemailer, sanitize-html, TanStack Query and TanStack Virtual; integration tests against GreenMail. Planned: Tauri for the companion.
 
 ## Getting started
 
@@ -55,6 +59,8 @@ npm run dev          # http://localhost:3000
 | `npm run check`         | Typecheck, lint, format check, unit tests, privacy check, build |
 | `npm test`              | Unit tests (Vitest)                                             |
 | `npm run test:e2e`      | End-to-end and accessibility tests (Playwright, axe-core)       |
+| `npm run mail:start`    | Local GreenMail test mail server for mail tests (Docker)        |
+| `npm run test:mail`     | IMAP/SMTP integration tests against the local test server       |
 | `npm run screenshots`   | Regenerates `docs/screenshots`                                  |
 | `npm run secrets:scan`  | gitleaks over history and working tree                          |
 | `npm run privacy:check` | Personal-data gate over all tracked files                       |
@@ -67,12 +73,13 @@ More: [installation](docs/installation.md) · [self-hosting](docs/self-hosting.m
 apps/web            Next.js web app: landing page and the app
 packages/ui         Design system: tokens, theme, accessible components (Radix UI)
 packages/core       Framework-independent logic: product identity, preferences, shortcuts, roadmap
+packages/integrations  Mail protocol layer: IMAP, SMTP, provider detection, encryption, sanitizing
 docs/               Technical documentation and screenshots
 scripts/            Repository tooling (privacy gate, git hook installer)
 .githooks/          pre-commit and pre-push safety checks
 ```
 
-Also `packages/types` (generated database types), `supabase/` (migrations, pgTAP tests) and `tests/db/` (isolation tests). `apps/connect` (companion) and `packages/integrations` are added in the phases that need them — see [architecture](docs/architecture.md#monorepo).
+Also `packages/types` (generated database types), `supabase/` (migrations, pgTAP tests) and `tests/db/` (isolation tests). `apps/connect` (companion) is added in the phase that needs it — see [architecture](docs/architecture.md#monorepo).
 
 ## Privacy
 

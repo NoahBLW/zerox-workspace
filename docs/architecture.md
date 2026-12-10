@@ -41,15 +41,15 @@ flowchart LR
 
 npm workspaces, no extra build orchestrator yet.
 
-| Path                    | Role                                                                        | Status     |
-| ----------------------- | --------------------------------------------------------------------------- | ---------- |
-| `apps/web`              | Next.js app: public landing page and the app under `/app`                   | phase 1    |
-| `packages/ui`           | Design tokens, theme CSS, accessible components on Radix UI                 | phase 1    |
-| `packages/core`         | Pure TypeScript: product identity, preferences, keyboard shortcuts, roadmap | phase 1    |
-| `packages/types`        | Shared types, including types generated from the database schema            | phase 2    |
-| `supabase/`             | SQL migrations, Row Level Security policies, seed with synthetic data       | phase 2    |
-| `packages/integrations` | Mail and AI provider adapters behind common interfaces                      | phases 3–4 |
-| `apps/connect`          | Desktop companion (Tauri)                                                   | phase 5    |
+| Path                    | Role                                                                        | Status  |
+| ----------------------- | --------------------------------------------------------------------------- | ------- |
+| `apps/web`              | Next.js app: public landing page and the app under `/app`                   | phase 1 |
+| `packages/ui`           | Design tokens, theme CSS, accessible components on Radix UI                 | phase 1 |
+| `packages/core`         | Pure TypeScript: product identity, preferences, keyboard shortcuts, roadmap | phase 1 |
+| `packages/types`        | Shared types, including types generated from the database schema            | phase 2 |
+| `supabase/`             | SQL migrations, Row Level Security policies, seed with synthetic data       | phase 2 |
+| `packages/integrations` | Mail (and later AI) provider adapters: IMAP, SMTP, sanitizing, encryption   | phase 3 |
+| `apps/connect`          | Desktop companion (Tauri)                                                   | phase 5 |
 
 Folders are created in the phase that fills them; empty placeholder packages would only suggest progress that does not exist.
 
@@ -117,19 +117,29 @@ Verified by tests, not assumed:
 
 **Export and deletion** are features. The export returns everything stored for the account as JSON; deletion asks for the password, removes the auth user (which cascades to all rows) and confirms completion on a dedicated page. A still-valid token of a deleted account is ended cleanly instead of failing.
 
-**Planned (phase 3):** integration credentials (OAuth refresh tokens, app-specific passwords, API keys) are encrypted with an application key before they are stored and never reach the browser.
+**Integration credentials** (app-specific passwords now, OAuth refresh tokens and API keys later) are encrypted with an application key before they are stored and never reach the browser — see [Mail](#mail).
 
 **Sign-up policy.** `SIGNUP_MODE=allowlist` limits sign-up to listed addresses. It exists because Supabase's built-in mail service delivers only to the project's own team; without a custom SMTP server, strangers could sign up but never receive their confirmation e-mail.
 
-## Mail and background work (planned, phases 3 and 6)
+## Mail
 
-Serverless functions are short-lived, so the web host is never used as a daemon:
+Phase 3 connects IMAP accounts (iCloud Mail, Gmail with an app password, any provider with encrypted IMAP/SMTP). Gmail with Google sign-in and Outlook through Microsoft Graph follow.
 
-- **Gmail** via the official API with OAuth and incremental sync (history IDs); push notifications through Google Cloud Pub/Sub where configured, otherwise sync on open and on a schedule.
-- **Outlook** via Microsoft Graph with change notifications (webhooks) and delta queries.
-- **iCloud and other IMAP accounts** via IMAP/SMTP with app-specific passwords; IMAP has no push to serverless functions, so sync runs incrementally (UID/MODSEQ) on open and on a schedule.
-- **Scheduling** uses durable jobs rather than long-running processes. The free Vercel plan limits cron frequency, so frequent schedules will run from the database side (e.g. Supabase scheduled functions) or through a workflow engine — the exact choice is made and documented in phase 3.
-- **Untrusted content.** Received mail and attachments are data, never instructions: HTML mail renders in a sandboxed frame with its own strict CSP, and AI output derived from mail can suggest actions but never sends or deletes without explicit confirmation.
+**Where the code lives.** `packages/integrations/src/mail` holds the protocol layer, free of web framework code: `imap.ts` (ImapFlow), `smtp.ts` (Nodemailer), `providers.ts` (detection), `network-guard.ts`, `secrets.ts`, `sanitize.ts`, `threads.ts`. The web app adds the database layer (`apps/web/src/lib/server/mail`), JSON route handlers under `/api/mail` and the client (`components/mail`, TanStack Query).
+
+**What is stored.** Per account: address, server names, ports and status. Per folder: sync state (UIDVALIDITY, UIDNEXT, HIGHESTMODSEQ, whether older history is complete). Per message: sender, recipients, subject, date, a preview of at most 300 characters, flags and threading ids. **Bodies and attachments are not stored**; they are read from the mail server when a message is opened (a two-minute in-memory cache spares the second round trip for the HTML frame). All tables have Row Level Security on `user_id`, composite foreign keys keep a message from ever pointing at another person's folder, and clients may only change flags.
+
+**Credentials.** The password is checked against the real IMAP and SMTP servers before anything is saved, then encrypted with AES-256-GCM using `CREDENTIALS_KEY` (server-only, never in the database). The account id is authenticated data, so a ciphertext copied to another row does not decrypt. Ciphertexts live in the non-exposed `private` schema and are reachable only through two owner-checked functions.
+
+**Server-side request forgery.** People can type any server name. Every connection resolves the name once, refuses private, loopback, link-local and other reserved addresses (all of them, if a name has several) and connects to exactly the address it checked, with the host name kept for TLS verification. Only encrypted mail ports are accepted (IMAP 993/143 with mandatory STARTTLS, SMTP 465/587). A local test server can be allowed in development and CI (`MAIL_ALLOW_LOCAL_TEST_SERVER`, loopback only); production deployments ignore the setting.
+
+**Untrusted content.** Received mail is data, never instructions: nothing in a message triggers an action, and nothing is sent or deleted without a click. HTML is sanitized (no scripts, handlers, forms, frames or `javascript:` links) and rendered from its own route into an iframe whose sandbox has no `allow-scripts`; the route's Content-Security-Policy allows no network access except `data:` images, and remote images only after Load Images. Attachments are always downloads (`application/octet-stream`, `nosniff`), streamed so the 4.5 MB response limit of serverless functions does not apply.
+
+**Sync without a daemon.** Serverless functions are short-lived and IMAP has no push to them, so sync is incremental and bounded: new UIDs since the last run (at most 250 per folder and call, oldest first; `more` asks for another call), flag changes through CONDSTORE where the server supports it, removals by comparing the stored UID range, and a fresh start when UIDVALIDITY changes. The first sync stores the newest 150 messages per folder; older ones load in batches of 100 at the end of the list. Special folders sync automatically, others when opened. Sync runs when the app opens, every three minutes while it is visible, and on request. There is deliberately no server-side schedule yet: the free Vercel plan allows one cron run per day, and a schedule that logs in to mailboxes without the person present is a decision for phase 6 (mail intelligence), together with Gmail push (Pub/Sub) and Graph change notifications.
+
+**Sent copies.** Some providers file messages sent over SMTP in Sent themselves (Gmail always, others sometimes). After sending, the app looks for the Message-ID in Sent and appends the copy only if it is missing, which avoids both duplicates and gaps without per-provider guesses. Bcc recipients never appear in the message that is sent; the Sent copy keeps them, as in Mail.
+
+**Limits, stated plainly.** Requests to serverless functions are limited to 4.5 MB, so attachments in the composer are capped at 4 MB in total. Search covers what is stored (sender, subject, preview), not full bodies. The composer writes plain text.
 
 ## AI providers (planned, phase 4)
 
@@ -163,3 +173,6 @@ Read-only first: workspaces, tabs and panes, detected agents (Claude Code, Codex
 | The browser never talks to Supabase            | No Supabase key in client bundles, one place (the server) to validate input and enforce rate limits                 | Realtime features (phase 5) will need a narrowly scoped client channel                                            |
 | Nonce CSP only for per-request pages           | Static pages cannot carry a per-request nonce; keeping them static keeps them fast                                  | Static pages allow inline scripts; they render no user data                                                       |
 | Password re-entry before account deletion      | An unattended signed-in browser must not be enough to destroy an account                                            | One more step for the person deleting                                                                             |
+| Mail bodies are not stored                     | Less personal data at rest; the mail server stays the source of truth                                               | Opening a message needs a round trip to the mail server; full-text search covers previews only                    |
+| Sync driven by the open app                    | No credentials used without the person present; fits the free hosting plan                                          | New mail appears when the app is open; push and schedules come with phase 6                                       |
+| IMAP for Gmail until Google sign-in ships      | Works today with an app password, no Google Cloud project or verification needed                                    | Needs 2-Step Verification and an app password; OAuth with the Gmail API replaces it                               |

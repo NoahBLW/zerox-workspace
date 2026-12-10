@@ -51,9 +51,13 @@ Add personal terms (your real name, personal addresses) to `.git/info/private-de
 ```bash
 npm test                                   # unit tests
 npm run test:db                            # database security + isolation (needs db:start)
+npm run mail:start                         # GreenMail test mail server in Docker (127.0.0.1 only)
+npm run test:mail                          # IMAP/SMTP integration tests (needs mail:start)
 npx playwright install chromium --only-shell   # once, from apps/web
-npm run test:e2e                           # builds the app, then runs browser tests (needs db:start)
+npm run test:e2e                           # builds the app, then runs browser tests (needs db:start and mail:start)
 ```
+
+`npm run db:env` also writes a random development `CREDENTIALS_KEY` and allows the local test mail server. To try mail by hand, start GreenMail, then add an account in the app with any `@example.test` address created through GreenMail's API (`http://127.0.0.1:3080/api/user`), server `127.0.0.1`, IMAP port 3993 and SMTP port 3465. Never connect a real mailbox to a development database.
 
 ## Troubleshooting
 
