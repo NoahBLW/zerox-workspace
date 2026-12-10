@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { AccountSettings } from "@/components/settings/account-settings";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
 import { LanguageSettings } from "@/components/settings/language-settings";
+import { MailSettings } from "@/components/settings/mail-settings";
 import { PrivacySettings } from "@/components/settings/privacy-settings";
 import { ModulePage } from "@/components/shell/module-page";
 import { resolveLocale } from "@/i18n/locale";
@@ -37,6 +38,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
             displayName={profile.display_name ?? ""}
             workspaceName={profile.workspace_name ?? ""}
           />
+          <MailSettings />
           <AppearanceSettings />
           <LanguageSettings />
           <PrivacySettings />

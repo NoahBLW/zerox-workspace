@@ -17,7 +17,9 @@ function leaves(tree: Tree, prefix = ""): Map<string, string> {
   return out;
 }
 
-const placeholders = (text: string) => [...text.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
+// An ICU argument is a name directly followed by "}" or ",": "{count}" or "{count, plural, …}".
+// Words inside plural branches ("one {Message sent.}") are text, not arguments.
+const placeholders = (text: string) => [...new Set([...text.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((m) => m[1]))].sort();
 
 describe("translations", () => {
   const english = leaves(en);

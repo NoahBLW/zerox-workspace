@@ -14,10 +14,13 @@
   },
   "dependencies": {
     "@repo/core": "*",
+    "@repo/integrations": "*",
     "@repo/types": "*",
     "@repo/ui": "*",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-virtual": "3.14.33",
     "lucide-react": "1.89.0",
     "next": "16.5.1",
     "next-intl": "4.17.1",

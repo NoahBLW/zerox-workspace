@@ -74,6 +74,12 @@ jobs:
         run: npm run db:env
       - name: Database security and isolation tests
         run: npm run test:db
+      - name: Start the GreenMail test mail server (synthetic mailboxes, 127.0.0.1 only)
+        run: |
+          npm run mail:start
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3080/api/service/readiness && break; sleep 1; done
+      - name: IMAP and SMTP integration tests
+        run: npm run test:mail
       - name: Install Chromium
         run: npx playwright install --with-deps chromium --only-shell
         working-directory: apps/web

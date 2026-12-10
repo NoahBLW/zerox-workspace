@@ -2,10 +2,12 @@ import { fileURLToPath } from "node:url";
 import { expect, test as publicTest, type Page } from "@playwright/test";
 import { createAccount, removeAccount } from "./support/accounts";
 import { test } from "./support/fixtures";
+import { DEMO_COUNT, createMailbox, seedDemo } from "./support/mail-server";
+import { connectAccount } from "./support/mail-ui";
 
 /**
- * Regenerates the README screenshots. Only the app's own UI is captured —
- * no accounts are connected and no personal data exists in this build.
+ * Regenerates the README screenshots. Only synthetic data appears: invented
+ * people at reserved `.test` addresses on the local GreenMail test server.
  */
 const out = (name: string) => fileURLToPath(new URL(`../../../docs/screenshots/${name}.png`, import.meta.url));
 
@@ -19,10 +21,25 @@ for (const colorScheme of ["light", "dark"] as const) {
     test.use({ colorScheme });
 
     test("inbox", async ({ page }) => {
-      await page.goto("/app/inbox");
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const mailbox = await createMailbox("shot");
+      await seedDemo(mailbox);
+      const dialog = await connectAccount(page, mailbox);
+      await expect(dialog).toBeHidden();
+      const list = page.getByRole("listbox", { name: "All Inboxes" });
+      await expect(list.getByRole("option")).toHaveCount(DEMO_COUNT, { timeout: 20_000 });
+      await list.getByRole("option", { name: /Launch checklist/ }).click();
+      await expect(page.getByRole("heading", { level: 2, name: "Launch checklist" })).toBeVisible();
+      await page.getByRole("button", { name: "Dismiss" }).click();
       await settle(page);
       await page.screenshot({ path: out(`inbox-${colorScheme}`) });
+
+      await page.getByRole("button", { name: "Reply", exact: true }).click();
+      const composer = page.getByRole("dialog", { name: "Re: Launch checklist" });
+      await composer
+        .getByLabel("Message", { exact: true })
+        .pressSequentially("Looks complete to me. I'll send the support macros tonight.");
+      await settle(page);
+      await page.screenshot({ path: out(`compose-${colorScheme}`) });
     });
 
     test("settings", async ({ page }) => {

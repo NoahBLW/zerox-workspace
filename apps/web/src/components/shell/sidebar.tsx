@@ -20,7 +20,10 @@ import { Shortcut } from "@repo/ui/kbd";
 import { SidebarItem } from "@repo/ui/sidebar-item";
 import { ArrowUpRight, ChevronDown, Command, Keyboard, LogOut, Monitor, Search, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Suspense } from "react";
 import { signOutAction } from "@/app/[locale]/(auth)/actions";
+import { useOptionalMail } from "@/components/mail/mail-provider";
+import { MailboxNav } from "@/components/mail/mailbox-nav";
 import { ProductMark } from "@/components/product-mark";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { setThemePreference, useThemePreference } from "@/lib/client-preferences";
@@ -34,9 +37,14 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const keys = useShortcutKeys();
   const { openCommandPalette } = useShell();
+  const mail = useOptionalMail();
+  const mailboxesShown =
+    pathname.startsWith("/app/inbox") && Boolean(mail?.configured) && (mail?.mailboxes.accounts.length ?? 0) > 0;
 
   const renderItem = (item: NavItem) => {
-    const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+    // While the mailboxes are listed below, the selected mailbox carries the highlight (one per pane, HIG › Split views).
+    const active =
+      (pathname === item.href || pathname.startsWith(`${item.href}/`)) && !(item.id === "inbox" && mailboxesShown);
     const Icon = item.icon;
     return (
       <li key={item.id}>
@@ -74,6 +82,11 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <nav aria-label={t("Nav.label")} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3">
         <ul className="flex flex-col gap-0.5">{PRIMARY_NAV.map(renderItem)}</ul>
+        {pathname.startsWith("/app/inbox") && (
+          <Suspense>
+            <MailboxNav onNavigate={onNavigate} />
+          </Suspense>
+        )}
         <ul className="mt-5 flex flex-col gap-0.5">{renderItem(SETTINGS_NAV)}</ul>
       </nav>
     </div>

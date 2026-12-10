@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Inbox } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
+import { MailView } from "@/components/mail/mail-view";
 import { resolveLocale } from "@/i18n/locale";
-import { ModulePage } from "@/components/shell/module-page";
-import { ModuleUnavailable } from "@/components/shell/module-unavailable";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -13,12 +12,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t("inbox") };
 }
 
+/** Mail: the list and reader are client components; data comes from the mail API routes. */
 export default async function InboxPage({ params }: Props) {
   await resolveLocale(params);
-  const t = await getTranslations("Nav");
   return (
-    <ModulePage title={t("inbox")}>
-      <ModuleUnavailable module="inbox" icon={Inbox} />
-    </ModulePage>
+    <Suspense>
+      <MailView />
+    </Suspense>
   );
 }

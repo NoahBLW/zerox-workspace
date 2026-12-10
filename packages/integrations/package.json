@@ -1,0 +1,24 @@
+{
+  "name": "@repo/integrations",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Adapters for external services (mail providers first). Server-only Node.js code behind small, typed interfaces.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "8.0.2",
+    "@types/sanitize-html": "2.16.2"
+  },
+  "dependencies": {
+    "imapflow": "2.12.2",
+    "nodemailer": "10.6.6",
+    "sanitize-html": "2.18.2"
+  }
+}

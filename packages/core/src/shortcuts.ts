@@ -22,7 +22,7 @@ export interface Chord {
 /** One chord, or a sequence of chords pressed one after another (e.g. G then I). */
 export type Binding = readonly Chord[];
 
-export type ShortcutGroup = "general" | "navigation" | "view";
+export type ShortcutGroup = "general" | "navigation" | "view" | "mail";
 
 export interface ShortcutDefinition {
   readonly group: ShortcutGroup;
@@ -53,6 +53,15 @@ export const SHORTCUTS = {
   goProjects: { group: "navigation", ...sequence("g", "p") },
   goAgents: { group: "navigation", ...sequence("g", "a") },
   goSettings: { group: "navigation", ...sequence("g", "s") },
+  // While composing. Web browsers reserve ⌘N and ⌘W, so mail shortcuts stay few and conflict-free.
+  sendMessage: {
+    group: "mail",
+    mac: [{ key: "Enter", mod: true }],
+    other: [{ key: "Enter", mod: true }],
+    global: true,
+  },
+  // In the message list, as the Delete key in Mail.
+  deleteMessage: { group: "mail", mac: [{ key: "Backspace" }], other: [{ key: "Delete" }] },
 } as const satisfies Record<string, ShortcutDefinition>;
 
 export type ShortcutId = keyof typeof SHORTCUTS;

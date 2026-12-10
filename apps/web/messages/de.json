@@ -49,7 +49,8 @@
       "appearance": "Erscheinungsbild",
       "accent": "Akzentfarbe",
       "language": "Sprache",
-      "help": "Hilfe"
+      "help": "Hilfe",
+      "mail": "Mail"
     },
     "commands": {
       "goInbox": "Posteingang",
@@ -75,7 +76,8 @@
     "groups": {
       "general": "Allgemein",
       "navigation": "Navigation",
-      "view": "Darstellung"
+      "view": "Darstellung",
+      "mail": "Mail"
     },
     "items": {
       "commandPalette": "Befehlspalette öffnen",
@@ -86,7 +88,9 @@
       "goChat": "Zum Chat",
       "goProjects": "Zu den Projekten",
       "goAgents": "Zu den Agenten",
-      "goSettings": "Zu den Einstellungen"
+      "goSettings": "Zu den Einstellungen",
+      "sendMessage": "E-Mail senden",
+      "deleteMessage": "E-Mail in den Papierkorb legen"
     }
   },
   "Settings": {
@@ -449,6 +453,259 @@
       "title": "Erscheinungsbild und Sprache",
       "description": "Änderungen wirken sofort, damit du siehst, wie sie aussehen."
     },
-    "getStarted": "Loslegen"
+    "getStarted": "Loslegen",
+    "mail": {
+      "title": "E-Mails verbinden",
+      "description": "Füge jetzt iCloud Mail oder einen IMAP-Account hinzu, oder später unter Einstellungen › Mail-Accounts."
+    }
+  },
+  "Mail": {
+    "title": "Mail",
+    "mailboxes": {
+      "label": "Postfächer",
+      "allInboxes": "Alle Eingänge",
+      "flagged": "Markiert",
+      "roles": {
+        "inbox": "Eingang",
+        "drafts": "Entwürfe",
+        "sent": "Gesendet",
+        "archive": "Archiv",
+        "trash": "Papierkorb",
+        "junk": "Werbung"
+      },
+      "unread": "{count, plural, one {# ungelesen} other {# ungelesen}}",
+      "needsAttention": "Aktion erforderlich",
+      "addAccount": "Account hinzufügen"
+    },
+    "toolbar": {
+      "compose": "Neue E-Mail",
+      "refresh": "Neue E-Mails abrufen",
+      "syncing": "Neue E-Mails werden abgerufen …",
+      "reply": "Antworten",
+      "replyAll": "Allen antworten",
+      "forward": "Weiterleiten",
+      "archive": "Archivieren",
+      "trash": "In den Papierkorb",
+      "flag": "Markieren",
+      "unflag": "Markierung entfernen",
+      "markRead": "Als gelesen markieren",
+      "markUnread": "Als ungelesen markieren",
+      "moveTo": "Bewegen nach",
+      "back": "E-Mails",
+      "more": "Weitere Aktionen",
+      "lastChecked": "Abgerufen {time}"
+    },
+    "list": {
+      "label": "E-Mails",
+      "noSubject": "Kein Betreff",
+      "unknownSender": "Unbekannter Absender",
+      "unread": "Ungelesen",
+      "flagged": "Markiert",
+      "attachment": "Anhang",
+      "draft": "Entwurf",
+      "replied": "Beantwortet",
+      "to": "An: {names}",
+      "loadOlder": "Ältere E-Mails laden",
+      "loadingOlder": "Ältere E-Mails werden geladen …",
+      "allLoaded": "Alle E-Mails sind geladen.",
+      "loading": "E-Mails werden geladen …",
+      "count": "{count, plural, one {# E-Mail} other {# E-Mails}}",
+      "yesterday": "Gestern"
+    },
+    "search": {
+      "label": "E-Mails durchsuchen",
+      "placeholder": "Suchen",
+      "clear": "Suche löschen",
+      "scopeLabel": "Suchen in",
+      "all": "Alle Postfächer",
+      "current": "Aktuelles Postfach",
+      "noResults": "Keine Treffer",
+      "noResultsDescription": "Nichts passt zu „{query}“. Die Suche berücksichtigt Absender, Betreff und die Vorschau bereits geladener E-Mails.",
+      "results": "{count, plural, one {# Treffer} other {# Treffer}}"
+    },
+    "empty": {
+      "title": "Keine E-Mails",
+      "description": "Neue E-Mails erscheinen hier.",
+      "noSelection": "Keine E-Mail ausgewählt",
+      "noSelectionDescription": "Wähle eine E-Mail aus, um sie zu lesen.",
+      "noAccounts": "Mail-Account verbinden",
+      "noAccountsDescription": "Füge iCloud Mail oder einen anderen IMAP-Account hinzu. Deine E-Mails bleiben bei deinem Anbieter; dieser Workspace zeigt sie an einem Ort.",
+      "notConfigured": "Mail ist auf diesem Server nicht eingerichtet",
+      "notConfiguredDescription": "Der Server braucht einen CREDENTIALS_KEY, um Mail-Passwörter verschlüsselt zu speichern. Die Anleitung zum Selbsthosten erklärt, wie er hinzugefügt wird."
+    },
+    "reader": {
+      "from": "Von",
+      "to": "An",
+      "cc": "Kopie",
+      "replyTo": "Antwort an",
+      "me": "ich",
+      "remoteImagesBlocked": "{count, plural, one {# Bild aus dem Internet wurde} other {# Bilder aus dem Internet wurden}} zum Schutz deiner Privatsphäre nicht geladen.",
+      "loadRemote": "Bilder laden",
+      "remoteImagesNote": "Dann kann der Absender sehen, dass und wann du die E-Mail geöffnet hast.",
+      "attachments": "{count, plural, one {# Anhang} other {# Anhänge}}",
+      "download": "{name} herunterladen",
+      "conversation": "Konversation",
+      "conversationCount": "{count, plural, one {# E-Mail} other {# E-Mails}}",
+      "current": "Aktuelle E-Mail",
+      "loading": "E-Mail wird geladen …",
+      "bodyTitle": "E-Mail von {sender}",
+      "unavailable": "Diese E-Mail konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "editDraft": "Entwurf bearbeiten"
+    },
+    "composer": {
+      "newTitle": "Neue E-Mail",
+      "replyTitle": "Antworten",
+      "forwardTitle": "Weiterleiten",
+      "from": "Von",
+      "to": "An",
+      "cc": "Kopie",
+      "bcc": "Blindkopie",
+      "showCcBcc": "Kopie und Blindkopie hinzufügen",
+      "subject": "Betreff",
+      "body": "Nachricht",
+      "recipientsHint": "Mehrere Adressen mit Kommas trennen.",
+      "attach": "Dateien anhängen",
+      "attachHint": "Insgesamt bis zu 4 MB.",
+      "remove": "{name} entfernen",
+      "send": "Senden",
+      "sending": "Wird gesendet …",
+      "saveDraft": "Entwurf sichern",
+      "saving": "Wird gesichert …",
+      "draftSaved": "Entwurf gesichert.",
+      "close": "Schließen",
+      "discardTitle": "Diese E-Mail als Entwurf sichern?",
+      "discardDescription": "Wenn du sie nicht sicherst, gehen deine Änderungen verloren.",
+      "dontSave": "Nicht sichern",
+      "deleteDraft": "Entwurf löschen",
+      "cancel": "Abbrechen",
+      "deleteDraftTitle": "Diesen Entwurf löschen?",
+      "deleteDraftDescription": "Der Entwurf wird aus deinem Postfach „Entwürfe“ entfernt. Das lässt sich nicht widerrufen.",
+      "sent": "E-Mail gesendet.",
+      "sentCopyWarning": "E-Mail gesendet. Die Kopie für dein Postfach „Gesendet“ konnte nicht gesichert werden.",
+      "replyPrefix": "AW:",
+      "forwardPrefix": "WG:",
+      "quoteHeader": "Am {date} schrieb {sender}:",
+      "forwardHeader": "Anfang der weitergeleiteten E-Mail:",
+      "forwardFrom": "Von: {value}",
+      "forwardDate": "Datum: {value}",
+      "forwardSubject": "Betreff: {value}",
+      "forwardTo": "An: {value}",
+      "forwardAttachmentsNote": "Anhänge der ursprünglichen E-Mail werden noch nicht mitgesendet."
+    },
+    "undo": {
+      "archived": "{count, plural, one {E-Mail archiviert.} other {# E-Mails archiviert.}}",
+      "trashed": "{count, plural, one {E-Mail in den Papierkorb gelegt.} other {# E-Mails in den Papierkorb gelegt.}}",
+      "moved": "{count, plural, one {E-Mail bewegt.} other {# E-Mails bewegt.}}",
+      "undo": "Widerrufen",
+      "undone": "Zurückbewegt.",
+      "dismiss": "Ausblenden"
+    },
+    "errors": {
+      "auth_failed": "Der Mail-Server hat Benutzername oder Passwort nicht akzeptiert. iCloud, Yahoo, Fastmail und Gmail brauchen hier ein app-spezifisches Passwort, nie dein normales Account-Passwort.",
+      "tls_failed": "Keine sichere Verbindung: Das Zertifikat des Servers gilt nicht für diesen Servernamen. Prüfe den Servernamen.",
+      "timeout": "Der Mail-Server hat nicht rechtzeitig geantwortet. Versuche es gleich noch einmal; passiert das öfter, prüfe Servername und Port.",
+      "connection_failed": "Der Mail-Server ist nicht erreichbar. Prüfe Servername und Port.",
+      "dns_failed": "Diesen Servernamen gibt es nicht. Prüfe die Schreibweise.",
+      "address_not_allowed": "Dieser Servername zeigt auf eine private oder lokale Netzwerkadresse. Aus Sicherheitsgründen verbindet sich diese App nur mit Mail-Servern im Internet.",
+      "port_not_allowed": "Nur verschlüsselte Verbindungen werden unterstützt: IMAP über Port 993 oder 143, SMTP über Port 465 oder 587.",
+      "invalid_host": "Gib einen Servernamen wie imap.example.com ein.",
+      "server_error": "Der Mail-Server hat einen Fehler gemeldet. Versuche es später noch einmal.",
+      "rate_limited": "Zu viele Versuche in kurzer Zeit. Warte ein paar Minuten und versuche es dann erneut.",
+      "mail_not_configured": "Mail ist auf diesem Server noch nicht eingerichtet (CREDENTIALS_KEY fehlt). Siehe Anleitung zum Selbsthosten.",
+      "oauth_required": "Outlook.com und Microsoft 365 erlauben nur die Anmeldung mit Microsoft. Diese Verbindung gibt es noch nicht; sie ist für einen späteren Schritt geplant.",
+      "unsupported_provider": "Proton Mail bietet IMAP nur über Proton Mail Bridge auf deinem eigenen Computer an, den diese Web-App nicht erreichen kann.",
+      "already_connected": "Dieser Account ist bereits verbunden.",
+      "invalid_email": "Gib eine gültige E-Mail-Adresse ein.",
+      "password_required": "Gib das Passwort ein.",
+      "invalid_recipients": "Eine der Adressen ist ungültig. Trenne mehrere Adressen mit Kommas.",
+      "no_recipients": "Füge mindestens einen Empfänger hinzu.",
+      "too_large": "Anhänge dürfen insgesamt bis zu 4 MB groß sein.",
+      "not_found": "Diese E-Mail oder dieser Account existiert nicht mehr.",
+      "no_folder": "Der Account hat auf dem Server kein passendes Postfach.",
+      "not_signed_in": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
+      "network": "Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.",
+      "failed": "Das hat nicht funktioniert. Versuche es erneut."
+    },
+    "connect": {
+      "title": "Mail-Account hinzufügen",
+      "description": "Gib deine E-Mail-Adresse ein. Die Servereinstellungen werden automatisch ermittelt.",
+      "email": "E-Mail-Adresse",
+      "emailPlaceholder": "name@example.com",
+      "continue": "Weiter",
+      "detecting": "Einstellungen werden gesucht …",
+      "change": "Ändern",
+      "detected": "Einstellungen für {provider} gefunden.",
+      "guessed": "{domain} veröffentlicht keine Mail-Einstellungen. Das sind übliche Standardwerte; prüfe sie bei deinem Anbieter.",
+      "appPassword": {
+        "title": "App-spezifisches Passwort verwenden",
+        "icloudSteps": {
+          "step1": "Melde dich bei account.apple.com an.",
+          "step2": "Öffne „Anmelden und Sicherheit“ und dann „App-spezifische Passwörter“.",
+          "step3": "Erstelle ein Passwort, nenne es „{product}“ und füge es unten ein."
+        },
+        "icloudNote": "Gib hier niemals dein Apple Account-Passwort ein. App-spezifische Passwörter setzen die Zwei-Faktor-Authentifizierung voraus und lassen sich in deinem Apple Account jederzeit widerrufen.",
+        "genericNote": "{provider} verlangt für Mail-Apps ein app-spezifisches Passwort. Erstelle eines in den Account-Einstellungen von {provider} und füge es unten ein.",
+        "gmailNote": "Erstelle in deinem Google-Konto ein App-Passwort (setzt die Bestätigung in zwei Schritten voraus) und füge es unten ein. Die Anmeldung mit Google ist für einen späteren Schritt geplant.",
+        "help": "Anleitung von {provider}"
+      },
+      "passwordAppSpecific": "App-spezifisches Passwort",
+      "password": "Passwort",
+      "passwordHint": "Wird verschlüsselt gespeichert und nur für die Verbindung zu {host} verwendet.",
+      "username": "Benutzername",
+      "usernameHint": "Meist deine E-Mail-Adresse.",
+      "senderName": "Absendername",
+      "senderNameHint": "Sehen die Empfänger deiner E-Mails. Optional.",
+      "serverSettings": "Servereinstellungen",
+      "imapHost": "Server für eintreffende E-Mails (IMAP)",
+      "imapPort": "IMAP-Port",
+      "smtpHost": "Server für ausgehende E-Mails (SMTP)",
+      "smtpPort": "SMTP-Port",
+      "portHint": "Nur verschlüsselte Verbindungen: IMAP 993 oder 143, SMTP 465 oder 587.",
+      "connect": "Account verbinden",
+      "connecting": "Verbindung wird geprüft …",
+      "connected": "{email} ist verbunden. Deine E-Mails werden geladen.",
+      "privacy": "Deine E-Mails bleiben auf den Servern deines Anbieters. Für eine schnelle Liste speichert dieser Workspace Absender, Betreff und eine kurze Vorschau jeder E-Mail; die vollständige E-Mail wird beim Öffnen geladen. Nichts wird an KI-Anbieter gesendet."
+    },
+    "settings": {
+      "title": "Mail-Accounts",
+      "description": "Accounts, deren E-Mails in „Alle Eingänge“ erscheinen.",
+      "empty": "Noch keine Accounts verbunden.",
+      "add": "Account hinzufügen",
+      "status": {
+        "active": "Verbunden",
+        "error": "Aktion erforderlich"
+      },
+      "lastChecked": "Zuletzt abgerufen {time}",
+      "neverChecked": "Noch nicht abgerufen",
+      "check": "Verbindung prüfen",
+      "checking": "Wird geprüft …",
+      "checkOk": "Die Verbindung funktioniert.",
+      "updatePassword": "Passwort aktualisieren",
+      "newPassword": "Neues Passwort",
+      "save": "Sichern",
+      "saving": "Wird gesichert …",
+      "passwordUpdated": "Passwort aktualisiert. Die Verbindung funktioniert.",
+      "senderName": "Absendername",
+      "senderSaved": "Absendername gesichert.",
+      "remove": "Account entfernen …",
+      "removeTitle": "{email} entfernen?",
+      "removeDescription": "Die Verbindung und die gespeicherten E-Mail-Details werden aus diesem Workspace entfernt. Deine E-Mails auf den Servern des Anbieters bleiben unberührt.",
+      "removeConfirm": "Entfernen",
+      "cancel": "Abbrechen",
+      "removed": "Account entfernt.",
+      "options": "Optionen für {email}"
+    },
+    "setup": {
+      "title": "E-Mails verbinden",
+      "description": "Füge jetzt iCloud Mail oder einen IMAP-Account hinzu, oder später in den Einstellungen.",
+      "skip": "Nicht jetzt",
+      "connectedCount": "{count, plural, one {# Account verbunden.} other {# Accounts verbunden.}}"
+    },
+    "palette": {
+      "compose": "Neue E-Mail",
+      "refresh": "Neue E-Mails abrufen",
+      "addAccount": "Mail-Account hinzufügen"
+    }
   }
 }

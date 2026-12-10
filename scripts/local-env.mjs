@@ -6,6 +6,7 @@
  * Never point this at a hosted project.
  */
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const status = JSON.parse(execFileSync("supabase", ["status", "--output", "json"], { encoding: "utf8" }));
@@ -21,7 +22,10 @@ const keep = existsSync(target)
       .split("\n")
       .filter(
         (line) =>
-          line && !/^(SUPABASE_URL|SUPABASE_PUBLISHABLE_KEY|SUPABASE_SECRET_KEY|NEXT_PUBLIC_SITE_URL)=/.test(line),
+          line &&
+          !/^(SUPABASE_URL|SUPABASE_PUBLISHABLE_KEY|SUPABASE_SECRET_KEY|NEXT_PUBLIC_SITE_URL|MAIL_ALLOW_LOCAL_TEST_SERVER)=/.test(
+            line,
+          ),
       )
   : [];
 
@@ -31,7 +35,12 @@ const lines = [
   `SUPABASE_URL=${url}`,
   `SUPABASE_PUBLISHABLE_KEY=${status.PUBLISHABLE_KEY}`,
   `SUPABASE_SECRET_KEY=${status.SECRET_KEY}`,
+  // Lets the app connect to the GreenMail test server on this machine (npm run mail:start). Never in production.
+  "MAIL_ALLOW_LOCAL_TEST_SERVER=true",
   ...keep.filter((line) => !line.startsWith("# Local development only")),
 ];
+// A random development key for stored mail credentials, kept across runs so connected test accounts stay readable.
+if (!lines.some((line) => line.startsWith("CREDENTIALS_KEY=")))
+  lines.push(`CREDENTIALS_KEY=${randomBytes(32).toString("base64")}`);
 writeFileSync(target, `${lines.join("\n")}\n`, { mode: 0o600 });
 console.log(`local-env: wrote ${target} for ${url}`);

@@ -28,7 +28,7 @@ export interface Phase {
 const STATUS: Record<PhaseKey, PhaseStatus> = {
   foundation: "done",
   accounts: "done",
-  mail: "planned",
+  mail: "inProgress",
   assistant: "planned",
   connect: "planned",
   smartMail: "planned",
@@ -43,7 +43,7 @@ export const PHASES: readonly Phase[] = PHASE_KEYS.map((key, index) => ({
 }));
 
 export const MODULES = {
-  inbox: { phase: "mail", available: false },
+  inbox: { phase: "mail", available: true },
   chat: { phase: "assistant", available: false },
   projects: { phase: "projects", available: false },
   agents: { phase: "projects", available: false },

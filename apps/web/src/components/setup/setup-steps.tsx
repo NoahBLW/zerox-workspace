@@ -6,12 +6,16 @@ import { SegmentedControl } from "@repo/ui/segmented-control";
 import { Select } from "@repo/ui/select";
 import { SwatchPicker } from "@repo/ui/swatch-picker";
 import { TextField } from "@repo/ui/text-field";
-import { Monitor, Moon, Sun } from "lucide-react";
+import { InlineMessage } from "@repo/ui/inline-message";
+import { CircleCheck, Monitor, Moon, Sun } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useActionState, useId, useState } from "react";
 import { completeSetupAction, saveSetupPreferencesAction, saveSetupProfileAction } from "@/app/[locale]/setup/actions";
 import { FormError, useFieldError } from "@/components/auth/form-feedback";
+import { ConnectAccountForm } from "@/components/mail/connect-account";
+import { MailProvider, useMail } from "@/components/mail/mail-provider";
+import type { MailboxesResponse } from "@/lib/mail/types";
 import { applyPreview } from "@/lib/client-preferences";
 import { IDLE } from "@/lib/form-state";
 
@@ -151,11 +155,71 @@ export function FinishStep() {
   const t = useTranslations("Setup");
   return (
     <form action={completeSetupAction} className="flex flex-col gap-5">
-      <Actions back="/setup?step=2">
+      <Actions back="/setup?step=3">
         <Button type="submit" variant="primary">
           {t("getStarted")}
         </Button>
       </Actions>
     </form>
+  );
+}
+
+/** Step 3: connect mail accounts. Optional; Settings › Mail Accounts offers the same later. */
+export function MailStep({
+  configured,
+  initialMailboxes,
+}: {
+  configured: boolean;
+  initialMailboxes: MailboxesResponse;
+}) {
+  return (
+    <MailProvider configured={configured} initialMailboxes={initialMailboxes}>
+      <MailStepContent />
+    </MailProvider>
+  );
+}
+
+function MailStepContent() {
+  const t = useTranslations("Setup");
+  const m = useTranslations("Mail");
+  const mail = useMail();
+  const accounts = mail.mailboxes.accounts;
+  const [adding, setAdding] = useState(accounts.length === 0);
+
+  return (
+    <div className="flex flex-col gap-5">
+      {!mail.configured ? (
+        <InlineMessage tone="info">{m("errors.mail_not_configured")}</InlineMessage>
+      ) : (
+        <>
+          {accounts.length > 0 && (
+            <ul className="divide-y divide-separator rounded-lg border border-separator bg-content">
+              {accounts.map((account) => (
+                <li key={account.id} className="flex items-center gap-3 px-3.5 py-2.5">
+                  <CircleCheck aria-hidden className="size-4 shrink-0 text-success-text" />
+                  <span className="min-w-0 flex-1 truncate text-body">{account.emailAddress}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {adding ? (
+            <div className="rounded-lg border border-separator bg-content p-4">
+              <ConnectAccountForm onDone={() => setAdding(false)} />
+            </div>
+          ) : (
+            <div>
+              <Button variant="secondary" onClick={() => setAdding(true)}>
+                {m("mailboxes.addAccount")}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+      <Actions back="/setup?step=2">
+        <Link href="/setup?step=4" className={buttonClassName({ variant: accounts.length ? "primary" : "secondary" })}>
+          {accounts.length ? t("continue") : m("setup.skip")}
+        </Link>
+      </Actions>
+    </div>
   );
 }

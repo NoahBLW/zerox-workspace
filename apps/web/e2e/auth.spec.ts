@@ -49,9 +49,11 @@ test.describe("sign-up and setup", () => {
       await page.getByRole("option", { name: "Deutsch" }).click();
       await page.getByRole("button", { name: "Continue" }).click();
 
-      // Step 3 already speaks German.
+      // Step 3 already speaks German; mail can be connected later.
+      await expect(page.getByRole("heading", { level: 1, name: "E-Mails verbinden" })).toBeVisible();
+      await page.getByRole("link", { name: "Nicht jetzt" }).click();
       await expect(page.getByRole("heading", { level: 1, name: "Deine Daten, deine Wahl" })).toBeVisible();
-      await expect(page.getByText("Phase 3 von 8")).toBeVisible();
+      await expect(page.getByText("Phase 4 von 8").first()).toBeVisible();
       await page.getByRole("button", { name: "Loslegen" }).click();
 
       await expect(page).toHaveURL(/\/app\/inbox$/);

@@ -23,8 +23,8 @@
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run --project core --project ui --project web",
-    "test:watch": "vitest --project core --project ui --project web",
+    "test": "vitest run --project core --project ui --project web --project integrations",
+    "test:watch": "vitest --project core --project ui --project web --project integrations",
     "test:db": "supabase test db && vitest run --project db",
     "test:e2e": "npm run test:e2e -w @repo/web",
     "screenshots": "npm run screenshots -w @repo/web",
@@ -35,7 +35,10 @@
     "db:env": "node scripts/local-env.mjs",
     "privacy:check": "node scripts/privacy-check.mjs --all",
     "secrets:scan": "gitleaks git --redact --no-banner . && gitleaks dir --redact --no-banner .",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run privacy:check && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run privacy:check && npm run build",
+    "mail:start": "docker run -d --rm --name zx-greenmail -p 127.0.0.1:3993:3993 -p 127.0.0.1:3465:3465 -p 127.0.0.1:3025:3025 -p 127.0.0.1:3080:8080 -e GREENMAIL_OPTS=\"-Dgreenmail.setup.test.all -Dgreenmail.hostname=0.0.0.0 -Dgreenmail.users=avery:test-password@example.test,blake:test-password@example.test -Dgreenmail.users.login=local_part -Dgreenmail.verbose=false\" greenmail/standalone:2.1.17@sha256:5ea864820ea8f3ab478c816690ca5c7aded46f57d063100daf28a74ec785f103",
+    "mail:stop": "docker stop zx-greenmail",
+    "test:mail": "vitest run --project mail-server"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

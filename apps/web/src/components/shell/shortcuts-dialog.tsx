@@ -6,7 +6,7 @@ import { Shortcut } from "@repo/ui/kbd";
 import { useTranslations } from "next-intl";
 import { useShortcutKeys } from "@/lib/use-shortcut-keys";
 
-const GROUPS: ShortcutGroup[] = ["general", "navigation", "view"];
+const GROUPS: ShortcutGroup[] = ["general", "navigation", "view", "mail"];
 
 /** A reference of every shortcut, generated from the same table the key handler uses. */
 export function ShortcutsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {

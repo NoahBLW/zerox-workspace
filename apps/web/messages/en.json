@@ -49,7 +49,8 @@
       "appearance": "Appearance",
       "accent": "Accent Color",
       "language": "Language",
-      "help": "Help"
+      "help": "Help",
+      "mail": "Mail"
     },
     "commands": {
       "goInbox": "Inbox",
@@ -75,7 +76,8 @@
     "groups": {
       "general": "General",
       "navigation": "Navigation",
-      "view": "View"
+      "view": "View",
+      "mail": "Mail"
     },
     "items": {
       "commandPalette": "Open command palette",
@@ -86,7 +88,9 @@
       "goChat": "Go to Chat",
       "goProjects": "Go to Projects",
       "goAgents": "Go to Agents",
-      "goSettings": "Go to Settings"
+      "goSettings": "Go to Settings",
+      "sendMessage": "Send message",
+      "deleteMessage": "Move message to Trash"
     }
   },
   "Settings": {
@@ -449,6 +453,259 @@
       "title": "Appearance and Language",
       "description": "Changes apply right away, so you can see how they look."
     },
-    "getStarted": "Get Started"
+    "getStarted": "Get Started",
+    "mail": {
+      "title": "Connect Your Mail",
+      "description": "Add iCloud Mail or any IMAP account now, or later in Settings › Mail Accounts."
+    }
+  },
+  "Mail": {
+    "title": "Mail",
+    "mailboxes": {
+      "label": "Mailboxes",
+      "allInboxes": "All Inboxes",
+      "flagged": "Flagged",
+      "roles": {
+        "inbox": "Inbox",
+        "drafts": "Drafts",
+        "sent": "Sent",
+        "archive": "Archive",
+        "trash": "Trash",
+        "junk": "Junk"
+      },
+      "unread": "{count, plural, one {# unread} other {# unread}}",
+      "needsAttention": "Needs attention",
+      "addAccount": "Add Account"
+    },
+    "toolbar": {
+      "compose": "New Message",
+      "refresh": "Get New Mail",
+      "syncing": "Checking for new mail…",
+      "reply": "Reply",
+      "replyAll": "Reply All",
+      "forward": "Forward",
+      "archive": "Archive",
+      "trash": "Move to Trash",
+      "flag": "Flag",
+      "unflag": "Unflag",
+      "markRead": "Mark as Read",
+      "markUnread": "Mark as Unread",
+      "moveTo": "Move To",
+      "back": "Messages",
+      "more": "More Actions",
+      "lastChecked": "Checked {time}"
+    },
+    "list": {
+      "label": "Messages",
+      "noSubject": "No Subject",
+      "unknownSender": "Unknown Sender",
+      "unread": "Unread",
+      "flagged": "Flagged",
+      "attachment": "Attachment",
+      "draft": "Draft",
+      "replied": "Replied",
+      "to": "To: {names}",
+      "loadOlder": "Load Older Messages",
+      "loadingOlder": "Loading Older Messages…",
+      "allLoaded": "All messages are loaded.",
+      "loading": "Loading Messages…",
+      "count": "{count, plural, one {# message} other {# messages}}",
+      "yesterday": "Yesterday"
+    },
+    "search": {
+      "label": "Search Mail",
+      "placeholder": "Search",
+      "clear": "Clear Search",
+      "scopeLabel": "Search In",
+      "all": "All Mailboxes",
+      "current": "Current Mailbox",
+      "noResults": "No Results",
+      "noResultsDescription": "Nothing matches “{query}”. Search looks at sender, subject and the preview of messages that have been loaded.",
+      "results": "{count, plural, one {# result} other {# results}}"
+    },
+    "empty": {
+      "title": "No Messages",
+      "description": "New mail appears here.",
+      "noSelection": "No Message Selected",
+      "noSelectionDescription": "Select a message to read it.",
+      "noAccounts": "Connect a Mail Account",
+      "noAccountsDescription": "Add iCloud Mail or any account that supports IMAP. Your mail stays with your provider; this workspace shows it in one place.",
+      "notConfigured": "Mail Isn’t Set Up on This Server",
+      "notConfiguredDescription": "The server needs a CREDENTIALS_KEY to store mail passwords encrypted. The self-hosting guide explains how to add one."
+    },
+    "reader": {
+      "from": "From",
+      "to": "To",
+      "cc": "Cc",
+      "replyTo": "Reply-To",
+      "me": "me",
+      "remoteImagesBlocked": "{count, plural, one {# image from the internet wasn’t loaded} other {# images from the internet weren’t loaded}} to protect your privacy.",
+      "loadRemote": "Load Images",
+      "remoteImagesNote": "Loading them lets the sender see that and when you opened the message.",
+      "attachments": "{count, plural, one {# Attachment} other {# Attachments}}",
+      "download": "Download {name}",
+      "conversation": "Conversation",
+      "conversationCount": "{count, plural, one {# message} other {# messages}}",
+      "current": "Current message",
+      "loading": "Loading Message…",
+      "bodyTitle": "Message from {sender}",
+      "unavailable": "This message couldn’t be loaded.",
+      "retry": "Try Again",
+      "editDraft": "Edit Draft"
+    },
+    "composer": {
+      "newTitle": "New Message",
+      "replyTitle": "Reply",
+      "forwardTitle": "Forward",
+      "from": "From",
+      "to": "To",
+      "cc": "Cc",
+      "bcc": "Bcc",
+      "showCcBcc": "Add Cc and Bcc",
+      "subject": "Subject",
+      "body": "Message",
+      "recipientsHint": "Separate addresses with commas.",
+      "attach": "Attach Files",
+      "attachHint": "Up to 4 MB in total.",
+      "remove": "Remove {name}",
+      "send": "Send",
+      "sending": "Sending…",
+      "saveDraft": "Save Draft",
+      "saving": "Saving…",
+      "draftSaved": "Draft saved.",
+      "close": "Close",
+      "discardTitle": "Save this message as a draft?",
+      "discardDescription": "If you don’t save it, your changes are lost.",
+      "dontSave": "Don’t Save",
+      "deleteDraft": "Delete Draft",
+      "cancel": "Cancel",
+      "deleteDraftTitle": "Delete this draft?",
+      "deleteDraftDescription": "The draft is removed from your Drafts mailbox. This can’t be undone.",
+      "sent": "Message sent.",
+      "sentCopyWarning": "Message sent. The copy for your Sent mailbox couldn’t be saved.",
+      "replyPrefix": "Re:",
+      "forwardPrefix": "Fwd:",
+      "quoteHeader": "On {date}, {sender} wrote:",
+      "forwardHeader": "Begin forwarded message:",
+      "forwardFrom": "From: {value}",
+      "forwardDate": "Date: {value}",
+      "forwardSubject": "Subject: {value}",
+      "forwardTo": "To: {value}",
+      "forwardAttachmentsNote": "Attachments of the original message aren’t included yet."
+    },
+    "undo": {
+      "archived": "{count, plural, one {Message archived.} other {# messages archived.}}",
+      "trashed": "{count, plural, one {Message moved to Trash.} other {# messages moved to Trash.}}",
+      "moved": "{count, plural, one {Message moved.} other {# messages moved.}}",
+      "undo": "Undo",
+      "undone": "Moved back.",
+      "dismiss": "Dismiss"
+    },
+    "errors": {
+      "auth_failed": "The mail server didn’t accept the user name or password. iCloud, Yahoo, Fastmail and Gmail need an app-specific password here, never your regular account password.",
+      "tls_failed": "No secure connection: the server’s certificate isn’t valid for this server name. Check the server name.",
+      "timeout": "The mail server didn’t respond in time. Try again in a moment; if it keeps happening, check the server name and port.",
+      "connection_failed": "The mail server couldn’t be reached. Check the server name and port.",
+      "dns_failed": "This server name doesn’t exist. Check the spelling.",
+      "address_not_allowed": "This server name points to a private or local network address. For security, this app only connects to mail servers on the internet.",
+      "port_not_allowed": "Only encrypted connections are supported: IMAP on port 993 or 143, SMTP on port 465 or 587.",
+      "invalid_host": "Enter a server name such as imap.example.com.",
+      "server_error": "The mail server reported an error. Try again later.",
+      "rate_limited": "Too many attempts in a short time. Wait a few minutes, then try again.",
+      "mail_not_configured": "Mail isn’t set up on this server yet (CREDENTIALS_KEY is missing). See the self-hosting guide.",
+      "oauth_required": "Outlook.com and Microsoft 365 only allow signing in with Microsoft. That connection isn’t available yet; it’s planned for a later step.",
+      "unsupported_provider": "Proton Mail only offers IMAP through Proton Mail Bridge on your own computer, which this web app can’t reach.",
+      "already_connected": "This account is already connected.",
+      "invalid_email": "Enter a valid email address.",
+      "password_required": "Enter the password.",
+      "invalid_recipients": "One of the addresses isn’t valid. Separate several addresses with commas.",
+      "no_recipients": "Add at least one recipient.",
+      "too_large": "Attachments can be up to 4 MB in total.",
+      "not_found": "This message or account doesn’t exist anymore.",
+      "no_folder": "The account has no matching mailbox on the server.",
+      "not_signed_in": "Your session has ended. Sign in again.",
+      "network": "No connection. Check your internet connection and try again.",
+      "failed": "That didn’t work. Try again."
+    },
+    "connect": {
+      "title": "Add Mail Account",
+      "description": "Enter your email address. The server settings are found automatically.",
+      "email": "Email Address",
+      "emailPlaceholder": "name@example.com",
+      "continue": "Continue",
+      "detecting": "Finding Settings…",
+      "change": "Change",
+      "detected": "Settings for {provider} found.",
+      "guessed": "{domain} doesn’t publish its mail settings. These are common defaults; check them with your provider.",
+      "appPassword": {
+        "title": "Use an App-Specific Password",
+        "icloudSteps": {
+          "step1": "Sign in at account.apple.com.",
+          "step2": "Open Sign-In and Security, then App-Specific Passwords.",
+          "step3": "Create a password, name it “{product}”, and paste it below."
+        },
+        "icloudNote": "Never enter your Apple Account password here. App-specific passwords need two-factor authentication and can be revoked at any time in your Apple Account.",
+        "genericNote": "{provider} requires an app-specific password for mail apps. Create one in your {provider} account settings and paste it below.",
+        "gmailNote": "Create an app password in your Google Account (requires 2-Step Verification) and paste it below. Signing in with Google is planned for a later step.",
+        "help": "Instructions from {provider}"
+      },
+      "passwordAppSpecific": "App-Specific Password",
+      "password": "Password",
+      "passwordHint": "Stored encrypted. Only used to connect to {host}.",
+      "username": "User Name",
+      "usernameHint": "Usually your email address.",
+      "senderName": "Sender Name",
+      "senderNameHint": "Shown to people you write to. Optional.",
+      "serverSettings": "Server Settings",
+      "imapHost": "Incoming Mail Server (IMAP)",
+      "imapPort": "IMAP Port",
+      "smtpHost": "Outgoing Mail Server (SMTP)",
+      "smtpPort": "SMTP Port",
+      "portHint": "Encrypted connections only: IMAP 993 or 143, SMTP 465 or 587.",
+      "connect": "Connect Account",
+      "connecting": "Checking Connection…",
+      "connected": "{email} is connected. Your mail is loading.",
+      "privacy": "Your mail stays on your provider’s servers. For a fast list, this workspace keeps the sender, subject and a short preview of each message; the full message is loaded when you open it. Nothing is sent to AI providers."
+    },
+    "settings": {
+      "title": "Mail Accounts",
+      "description": "Accounts whose mail appears in All Inboxes.",
+      "empty": "No accounts connected yet.",
+      "add": "Add Account",
+      "status": {
+        "active": "Connected",
+        "error": "Needs attention"
+      },
+      "lastChecked": "Last checked {time}",
+      "neverChecked": "Not checked yet",
+      "check": "Check Connection",
+      "checking": "Checking…",
+      "checkOk": "The connection works.",
+      "updatePassword": "Update Password",
+      "newPassword": "New Password",
+      "save": "Save",
+      "saving": "Saving…",
+      "passwordUpdated": "Password updated. The connection works.",
+      "senderName": "Sender Name",
+      "senderSaved": "Sender name saved.",
+      "remove": "Remove Account…",
+      "removeTitle": "Remove {email}?",
+      "removeDescription": "The connection and the stored message details are removed from this workspace. Your mail on the provider’s servers isn’t touched.",
+      "removeConfirm": "Remove",
+      "cancel": "Cancel",
+      "removed": "Account removed.",
+      "options": "Options for {email}"
+    },
+    "setup": {
+      "title": "Connect Your Mail",
+      "description": "Add iCloud Mail or any IMAP account now, or later in Settings.",
+      "skip": "Not Now",
+      "connectedCount": "{count, plural, one {# account connected.} other {# accounts connected.}}"
+    },
+    "palette": {
+      "compose": "New Message",
+      "refresh": "Get New Mail",
+      "addAccount": "Add Mail Account"
+    }
   }
 }

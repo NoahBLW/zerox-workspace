@@ -59,9 +59,11 @@ const TEXT_PAIRS: [foreground: string, backgrounds: string[]][] = [
   ["zx-label", ["zx-content", "zx-sidebar", "zx-window", "zx-elevated", "zx-control", "zx-selected"]],
   // Secondary text also sits on selected rows (sidebar item with a badge, list selection).
   ["zx-label-secondary", ["zx-content", "zx-sidebar", "zx-window", "zx-elevated", "zx-selected"]],
-  ["zx-accent-text", ["zx-content", "zx-sidebar", "zx-window"]],
+  // Accent text also labels the Undo button on the floating toast.
+  ["zx-accent-text", ["zx-content", "zx-sidebar", "zx-window", "zx-elevated"]],
   ["zx-on-accent", ["zx-accent", "zx-danger"]],
-  ["zx-danger-text", ["zx-content", "zx-elevated"]],
+  // "Draft" in the message list sits on content and on the selected row.
+  ["zx-danger-text", ["zx-content", "zx-elevated", "zx-selected"]],
   ["zx-success-text", ["zx-content", "zx-window"]],
   ["zx-warning-text", ["zx-content", "zx-window"]],
 ];
@@ -90,6 +92,21 @@ describe("color tokens", () => {
       }
     });
   }
+
+  it("keeps mail markers visible on lists and selected rows (3:1, WCAG 1.4.11)", () => {
+    for (const [name, tokens] of Object.entries(appearances)) {
+      for (const background of ["zx-content", "zx-selected"]) {
+        expect(
+          contrast(tokens["zx-flag"]!, tokens[background]!),
+          `${name} flag on ${background}`,
+        ).toBeGreaterThanOrEqual(3);
+        expect(
+          contrast(tokens["zx-accent-text"]!, tokens[background]!),
+          `${name} unread dot on ${background}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
 
   it("keeps every accent swatch distinguishable from the content background (3:1, WCAG 1.4.11)", () => {
     for (const tokens of [light, dark]) {

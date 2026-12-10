@@ -51,6 +51,8 @@
   --zx-danger-text: #c9252d;
   --zx-success-text: #1b7a3b;
   --zx-warning-text: #b04a08;
+  /* Flagged messages, as the orange flag in Mail. A graphic: 3:1 against content and selection. */
+  --zx-flag: #c65a0b;
 
   /* Accent swatches shown in Settings (always the swatch's own color) */
   --zx-swatch-blue: #0a64d8;
@@ -98,6 +100,7 @@
   --zx-danger-text: #ff8a80;
   --zx-success-text: #5cd07a;
   --zx-warning-text: #ffaa5c;
+  --zx-flag: #ff9f45;
 
   --zx-swatch-blue: #5aa9ff;
   --zx-swatch-purple: #c69bff;
@@ -173,6 +176,7 @@
     --zx-separator-strong: rgb(0 0 0 / 0.5);
     --zx-hover: rgb(0 0 0 / 0.08);
     --zx-selected: #dcdce2;
+    --zx-danger-text: #a8141c;
   }
 
   :root.dark {
@@ -183,6 +187,7 @@
     --zx-separator-strong: rgb(255 255 255 / 0.48);
     --zx-hover: rgb(255 255 255 / 0.1);
     --zx-selected: #48484a;
+    --zx-danger-text: #ffa39b;
   }
 }
 
@@ -296,6 +301,7 @@
   --color-danger-text: var(--zx-danger-text);
   --color-success-text: var(--zx-success-text);
   --color-warning-text: var(--zx-warning-text);
+  --color-flag: var(--zx-flag);
 
   --shadow-control: var(--zx-shadow-control);
   --shadow-floating: var(--zx-shadow-floating);

@@ -2,23 +2,26 @@ import { product } from "@repo/core/product";
 import { PHASES, phase } from "@repo/core/roadmap";
 import { Badge } from "@repo/ui/badge";
 import { cn } from "@repo/ui/cn";
-import { Bot, Download, Lock, Mail, Plug, SquareTerminal } from "lucide-react";
+import { Bot, Download, Lock, Plug, SquareTerminal } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { ProductMark } from "@/components/product-mark";
-import { FinishStep, PreferencesStep, ProfileStep } from "@/components/setup/setup-steps";
+import { FinishStep, MailStep, PreferencesStep, ProfileStep } from "@/components/setup/setup-steps";
 import { resolveLocale } from "@/i18n/locale";
 import { DEFAULT_APP_PATH } from "@/lib/auth-paths";
 import { getProfile } from "@/lib/server/auth";
+import { loadMailboxes } from "@/lib/server/mail/accounts";
+import { isMailConfigured } from "@/lib/server/mail/config";
+import { createSupabaseServerClient } from "@/lib/server/supabase";
 
 type Props = {
   params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-const STEPS = ["profile", "preferences", "finish"] as const;
+const STEPS = ["profile", "preferences", "mail", "finish"] as const;
 const ASSURANCES = [
   { key: "stored", icon: Lock },
   { key: "control", icon: Download },
@@ -31,10 +34,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * Setup assistant shown once after the first sign-in. Three short steps, every
- * one optional; everything can be changed later in Settings. Connections to
- * mail, AI and other services join this flow in the phases that build them —
- * until then the last step lists them honestly as planned.
+ * Setup assistant shown once after the first sign-in. Four short steps, every
+ * one optional; everything can be changed later in Settings. Connections join
+ * this flow in the phases that build them (mail since phase 3); the last step
+ * lists the ones still planned.
  */
 export default async function SetupPage({ params, searchParams }: Props) {
   await resolveLocale(params);
@@ -42,20 +45,19 @@ export default async function SetupPage({ params, searchParams }: Props) {
   if (profile.onboarding_completed_at) redirect(DEFAULT_APP_PATH);
 
   const t = await getTranslations("Setup");
-  const { Setup, Settings, Common, Validation, AuthErrors } = await getMessages();
+  const { Setup, Settings, Common, Validation, AuthErrors, Mail: MailMessages } = await getMessages();
   const requested = Number((await searchParams).step);
   const index = Number.isInteger(requested) && requested >= 1 && requested <= STEPS.length ? requested - 1 : 0;
   const step = STEPS[index]!;
 
   const upcoming = [
-    { key: "mail", icon: Mail, phase: phase("mail").number },
     { key: "ai", icon: Bot, phase: phase("assistant").number },
     { key: "companion", icon: Plug, phase: phase("connect").number },
     { key: "agents", icon: SquareTerminal, phase: phase("projects").number },
   ] as const;
 
   return (
-    <NextIntlClientProvider messages={{ Setup, Settings, Common, Validation, AuthErrors }}>
+    <NextIntlClientProvider messages={{ Setup, Settings, Common, Validation, AuthErrors, Mail: MailMessages }}>
       <div className="flex min-h-dvh flex-col bg-window">
         <header className="flex h-14 items-center gap-2 px-6 text-headline text-label">
           <ProductMark className="size-5 text-accent" />
@@ -87,6 +89,16 @@ export default async function SetupPage({ params, searchParams }: Props) {
             )}
             {step === "preferences" && (
               <PreferencesStep theme={profile.theme} accent={profile.accent} locale={profile.locale} />
+            )}
+            {step === "mail" && (
+              <MailStep
+                configured={isMailConfigured()}
+                initialMailboxes={
+                  isMailConfigured()
+                    ? await loadMailboxes(await createSupabaseServerClient())
+                    : { accounts: [], folders: [] }
+                }
+              />
             )}
             {step === "finish" && (
               <>

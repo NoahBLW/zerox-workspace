@@ -2,13 +2,12 @@ import { expect, test } from "./support/fixtures";
 import { expectNoA11yViolations } from "./axe";
 
 test.describe("app shell", () => {
-  test("opens on the inbox and is honest about what is not built yet", async ({ page }) => {
+  test("opens on the inbox and offers to connect mail", async ({ page }) => {
     await page.goto("/app");
     await expect(page).toHaveURL(/\/app\/inbox$/);
     await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Mail isn't available yet" })).toBeVisible();
-    await expect(page.getByText("Planned · Phase 3")).toBeVisible();
-    await expect(page.getByText(/connects to no mail account and reads no mail/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Connect a Mail Account" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add Mail Account" })).toBeVisible();
   });
 
   test("navigates with the sidebar and marks the current page", async ({ page }) => {
