@@ -222,6 +222,70 @@ describe("mail data", () => {
     expect(anon.error).not.toBeNull();
   });
 
+  it("keeps provider-API accounts (OAuth) to their own rows and to one message identity", async () => {
+    const { data: account, error } = await alice.client
+      .from("mail_accounts")
+      .insert({ provider: "gmail", auth_method: "oauth", email_address: "alice.oauth@example.test", saves_sent: true })
+      .select("id")
+      .single();
+    expect(error).toBeNull();
+    // OAuth sign-in exists only for Gmail and Outlook.
+    const imapOauth = await alice.client
+      .from("mail_accounts")
+      .insert({ provider: "imap", auth_method: "oauth", email_address: "alice.other@example.test" });
+    expect(imapOauth.error?.code).toBe("23514");
+
+    const { data: folder } = await alice.client
+      .from("mail_folders")
+      .insert({ account_id: account!.id, path: "INBOX", name: "Inbox", role: "inbox", remote_id: "INBOX" })
+      .select("id")
+      .single();
+    const message = (fields: { uid?: number; remote_id?: string }) =>
+      alice.client.from("mail_messages").insert({
+        account_id: account!.id,
+        folder_id: folder!.id,
+        received_at: new Date().toISOString(),
+        ...fields,
+      });
+    expect((await message({ remote_id: "m-1" })).error).toBeNull();
+    expect((await message({ remote_id: "m-1" })).error?.code).toBe("23505");
+    expect((await message({})).error?.code).toBe("23514");
+    expect((await message({ uid: 7, remote_id: "m-2" })).error?.code).toBe("23514");
+
+    const flags = await bob.client.rpc("mail_apply_remote_flags", {
+      p_folder_id: folder!.id,
+      p_flags: [{ remoteId: "m-1", seen: true, flagged: true, draft: false }],
+    });
+    expect(flags.data).toBe(0);
+    const prune = await bob.client.rpc("mail_prune_remote", {
+      p_folder_id: folder!.id,
+      p_since: "2000-01-01T00:00:00Z",
+      p_existing: [],
+    });
+    expect(prune.data).toBe(0);
+    const { data: still } = await admin().from("mail_messages").select("is_seen").eq("folder_id", folder!.id);
+    expect(still).toEqual([{ is_seen: false }]);
+
+    const own = await alice.client.rpc("mail_apply_remote_flags", {
+      p_folder_id: folder!.id,
+      p_flags: [{ remoteId: "m-1", seen: true, flagged: false, draft: false }],
+    });
+    expect(own.data).toBe(1);
+    const pruned = await alice.client.rpc("mail_prune_remote", {
+      p_folder_id: folder!.id,
+      p_since: "2000-01-01T00:00:00Z",
+      p_existing: [],
+    });
+    expect(pruned.data).toBe(1);
+    const anon = await anonymous().rpc("mail_prune_remote", {
+      p_folder_id: folder!.id,
+      p_since: "2000-01-01T00:00:00Z",
+      p_existing: [],
+    });
+    expect(anon.error).not.toBeNull();
+    await alice.client.from("mail_accounts").delete().eq("id", account!.id);
+  });
+
   it("keeps owners from rewriting ownership or ids", async () => {
     const owner = await alice.client
       .from("mail_accounts")

@@ -76,7 +76,9 @@ export type Database = {
           last_synced_at: string | null;
           name: string;
           path: string;
+          remote_id: string | null;
           role: string | null;
+          sync_token: string | null;
           uid_next: number | null;
           uid_validity: number | null;
           user_id: string;
@@ -90,7 +92,9 @@ export type Database = {
           last_synced_at?: string | null;
           name: string;
           path: string;
+          remote_id?: string | null;
           role?: string | null;
+          sync_token?: string | null;
           uid_next?: number | null;
           uid_validity?: number | null;
           user_id?: string;
@@ -103,7 +107,9 @@ export type Database = {
           last_synced_at?: string | null;
           name?: string;
           path?: string;
+          remote_id?: string | null;
           role?: string | null;
+          sync_token?: string | null;
           uid_next?: number | null;
           uid_validity?: number | null;
           user_id?: string;
@@ -134,6 +140,7 @@ export type Database = {
           is_seen: boolean;
           message_id: string | null;
           received_at: string;
+          remote_id: string | null;
           search: unknown;
           sent_at: string | null;
           size_bytes: number | null;
@@ -141,7 +148,7 @@ export type Database = {
           subject: string | null;
           thread_key: string | null;
           to_addresses: NonNullable<Json>;
-          uid: number;
+          uid: number | null;
           user_id: string;
         };
         ComputedFields: never;
@@ -160,6 +167,7 @@ export type Database = {
           is_seen?: boolean;
           message_id?: string | null;
           received_at: string;
+          remote_id?: string | null;
           search?: never;
           sent_at?: string | null;
           size_bytes?: number | null;
@@ -167,7 +175,7 @@ export type Database = {
           subject?: string | null;
           thread_key?: string | null;
           to_addresses?: NonNullable<Json>;
-          uid: number;
+          uid?: number | null;
           user_id?: string;
         };
         Update: {
@@ -185,6 +193,7 @@ export type Database = {
           is_seen?: boolean;
           message_id?: string | null;
           received_at?: string;
+          remote_id?: string | null;
           search?: never;
           sent_at?: string | null;
           size_bytes?: number | null;
@@ -192,7 +201,7 @@ export type Database = {
           subject?: string | null;
           thread_key?: string | null;
           to_addresses?: NonNullable<Json>;
-          uid?: number;
+          uid?: number | null;
           user_id?: string;
         };
         Relationships: [
@@ -249,6 +258,7 @@ export type Database = {
     Functions: {
       consume_rate_limit: { Args: { p_action: string; p_limit: number; p_window_seconds: number }; Returns: boolean };
       mail_apply_flags: { Args: { p_flags: Json; p_folder_id: string }; Returns: number };
+      mail_apply_remote_flags: { Args: { p_flags: Json; p_folder_id: string }; Returns: number };
       mail_credentials_get: { Args: { p_account_id: string }; Returns: string };
       mail_credentials_set: { Args: { p_account_id: string; p_payload: string }; Returns: undefined };
       mail_folder_counts: {
@@ -263,6 +273,7 @@ export type Database = {
         Args: { p_existing: number[]; p_folder_id: string; p_max_uid: number; p_min_uid: number };
         Returns: number;
       };
+      mail_prune_remote: { Args: { p_existing: string[]; p_folder_id: string; p_since: string }; Returns: number };
     };
     Enums: {
       [_ in never]: never;
