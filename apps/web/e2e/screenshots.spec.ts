@@ -42,6 +42,15 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.screenshot({ path: out(`compose-${colorScheme}`) });
     });
 
+    test("add account", async ({ page }) => {
+      await page.goto("/app/inbox");
+      await page.getByRole("button", { name: "Add Mail Account" }).click();
+      const dialog = page.getByRole("dialog", { name: "Add Mail Account" });
+      await expect(dialog.getByRole("link", { name: "Continue with Google" })).toBeVisible();
+      await settle(page);
+      await page.screenshot({ path: out(`add-account-${colorScheme}`) });
+    });
+
     test("settings", async ({ page }) => {
       await page.goto("/app/settings");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

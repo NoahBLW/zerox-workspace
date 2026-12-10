@@ -59,6 +59,11 @@ Run it behind a reverse proxy that terminates TLS (Caddy, nginx, Traefik). The a
 | `SIGNUP_ALLOWLIST`             | no                  | 0.2.0 | Comma-separated addresses allowed to sign up in allowlist mode.                                   |
 | `CREDENTIALS_KEY`              | for mail            | 0.3.0 | 32 random bytes, base64. Encrypts stored mail passwords. Without it, mail shows as not set up.    |
 | `MAIL_ALLOW_LOCAL_TEST_SERVER` | never in production | 0.3.0 | `true` only for development and CI with the local GreenMail server; Vercel production ignores it. |
+| `GOOGLE_CLIENT_ID`             | for Google sign-in  | 0.3.1 | OAuth client of your Google Cloud project (Gmail API). Without it, Gmail uses an app password.    |
+| `GOOGLE_CLIENT_SECRET`         | for Google sign-in  | 0.3.1 | Its client secret. Server-only.                                                                   |
+| `MICROSOFT_CLIENT_ID`          | for Outlook         | 0.3.1 | Application (client) ID of your Microsoft Entra app registration (Graph).                         |
+| `MICROSOFT_CLIENT_SECRET`      | for Outlook         | 0.3.1 | Its client secret value. Server-only; Microsoft lets it expire after at most 24 months.           |
+| `MAIL_OAUTH_TEST_SERVER`       | never in production | 0.3.1 | Tests only: the local fake provider (`http://127.0.0.1:<port>`); Vercel production ignores it.    |
 
 Server-side secrets (added in later phases) are never prefixed with `NEXT_PUBLIC_`, so they cannot end up in the browser bundle.
 
@@ -74,9 +79,34 @@ Set it as `CREDENTIALS_KEY` (on Vercel: a sensitive environment variable for Pro
 
 Mail servers are reached from the server, never from the browser. Your host must allow outbound connections to IMAP (993/143) and SMTP (465/587).
 
+## Signing in with Google and Microsoft (since 0.3.1)
+
+Optional. Each instance uses its **own** OAuth clients; both are free to create. The redirect URLs are fixed paths on your domain — replace `https://mail.example.com` with your instance's address, and add the `http://localhost:3000` variant if you also run it locally. Set the four variables as server-side (on Vercel: sensitive) environment variables and redeploy; the sign-in buttons appear only for providers that are configured.
+
+### Google (Gmail API)
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project.
+2. **APIs & Services → Library:** enable the **Gmail API**.
+3. **Google Auth Platform → Branding:** app name, support e-mail, and your instance's domain as an authorized domain. **Audience:** _External_ for personal Gmail accounts (_Internal_ if only one Google Workspace organization uses the instance).
+4. **Data Access → Add or remove scopes:** add `https://www.googleapis.com/auth/gmail.modify` (read, organize, send; it cannot delete mail permanently). It is the only scope the app requests.
+5. **Clients → Create client:** type _Web application_, authorized redirect URI `https://mail.example.com/api/mail/oauth/google/callback`. Copy the client ID and secret into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+6. **Audience → Test users:** add every Gmail address that should be able to connect (up to 100) while the app is in _Testing_.
+
+**Verification.** `gmail.modify` is a _restricted_ scope. Google states that authorizations of an app in _Testing_ expire after seven days, so people will be asked to **Sign In Again** weekly (Settings › Mail Accounts shows the button). Making the app available to any Gmail user requires Google's OAuth verification; for restricted scopes that includes a security assessment by a third party, which is not free. A personal or team instance can stay in _Testing_; _Internal_ apps of a Workspace organization need no verification. Without any of this, Gmail still works over IMAP with an app password.
+
+### Microsoft (Outlook.com, Hotmail, Microsoft 365)
+
+1. In the [Microsoft Entra admin center](https://entra.microsoft.com/) → **App registrations → New registration**. App registrations live in a Microsoft Entra directory; a personal Microsoft account without one can get it with a free Azure account.
+2. **Supported account types:** _Accounts in any organizational directory and personal Microsoft accounts_. **Redirect URI:** platform _Web_, `https://mail.example.com/api/mail/oauth/microsoft/callback`.
+3. **API permissions → Add a permission → Microsoft Graph → Delegated:** `Mail.ReadWrite`, `Mail.Send`, `User.Read`, `offline_access`. People grant them when they sign in.
+4. **Certificates & secrets → New client secret.** Copy the secret's _value_ into `MICROSOFT_CLIENT_SECRET` and the _Application (client) ID_ from the overview into `MICROSOFT_CLIENT_ID`. Note the expiry date and replace the secret before it runs out; until then, sign-ins and token refreshes fail.
+
+Personal accounts can consent right away. Work or school accounts of other organizations may be blocked from consenting to apps of unverified publishers, depending on their administrators' settings; publisher verification needs a Microsoft partner account.
+
+**Removing an account** deletes its stored tokens. For Google, the app also revokes the grant; Microsoft offers no revocation for this kind of app, so people end the access under _account.live.com/consent/Manage_ (personal accounts) or _myapps.microsoft.com_ (work accounts).
+
 ## Coming with later phases
 
-- **Phase 3, next part:** create your own Google Cloud OAuth client (Gmail API) and Microsoft Entra app registration (Graph), with your instance's redirect URLs. Google requires OAuth verification before a public app can request Gmail scopes for arbitrary users; a personal instance can stay in "testing" mode with listed test users.
 - **Phase 5:** point the Connect companion at your instance URL during pairing.
 
 ## Operator checklist

@@ -20,8 +20,8 @@ Built in eight phases. A phase is _done_ when its features work, its tests pass 
 | iCloud and IMAP accounts: detection, app-specific passwords, encrypted credentials, connection test              | Done   |
 | Unified inbox: mailboxes, list, reader, conversations, flags, archive and trash with Undo, search, attachments   | Done   |
 | Composer: new message, reply, reply all, forward, drafts, attachments (plain text)                               | Done   |
-| Gmail with Google sign-in (OAuth + Gmail API); needs a Google Cloud OAuth client and verification for public use | Next   |
-| Outlook.com and Microsoft 365 (Microsoft Graph); needs a Microsoft Entra app registration                        | Next   |
+| Gmail with Google sign-in (OAuth + Gmail API); needs a Google Cloud OAuth client and verification for public use | Done   |
+| Outlook.com and Microsoft 365 (Microsoft Graph); needs a Microsoft Entra app registration                        | Done   |
 | Formatted text in the composer, forwarding original attachments, server-side full-text search of message bodies  | Later  |
 
 Background sync stays client-driven until a schedule is chosen in phase 6 (see [architecture](architecture.md#mail)).

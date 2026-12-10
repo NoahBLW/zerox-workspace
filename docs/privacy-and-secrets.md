@@ -29,11 +29,11 @@ The hooks fail closed: without gitleaks installed, commits and pushes are blocke
 
 Only synthetic data: `example.com` addresses, invented names, generated content. Production data is never exported into fixtures or seeds.
 
-Mail tests and screenshots use a local GreenMail server in Docker with throwaway mailboxes at `.test` addresses, created per test and never connected to a real provider. The development credentials key is random per machine and lives only in the git-ignored `apps/web/.env.local`.
+Mail tests and screenshots use a local GreenMail server in Docker with throwaway mailboxes at `.test` addresses, created per test and never connected to a real provider. Google and Microsoft sign-in is tested against a local fake of their OAuth endpoints and mail APIs (`packages/integrations/src/mail/testing`) with invented mailboxes and placeholder client ids; no real OAuth client or token is used in tests. The development credentials key is random per machine and lives only in the git-ignored `apps/web/.env.local`.
 
 ## Mail data in the running app
 
-What the app keeps, and why, is described in [architecture › Mail](architecture.md#mail): message metadata and a short preview, never bodies or attachments; app-specific passwords encrypted with a server key that is not in the database; nothing sent to AI providers. Server logs record error codes only — never addresses, subjects or server responses.
+What the app keeps, and why, is described in [architecture › Mail](architecture.md#mail): message metadata and a short preview, never bodies or attachments; app-specific passwords and OAuth tokens encrypted with a server key that is not in the database; nothing sent to AI providers. Server logs record error codes only — never addresses, subjects or server responses.
 
 ## If a secret was ever pushed
 

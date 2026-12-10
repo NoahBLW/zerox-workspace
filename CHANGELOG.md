@@ -4,6 +4,20 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-10 — Phase 3, part 2: Gmail and Outlook with Google and Microsoft sign-in
+
+### Added
+
+- Sign in with Google for Gmail (Gmail API, scope `gmail.modify`) and with Microsoft for Outlook.com, Hotmail and Microsoft 365 (Microsoft Graph, delegated `Mail.ReadWrite`, `Mail.Send`, `User.Read`). Authorization code flow with PKCE and a sealed, short-lived state cookie; tokens are exchanged and refreshed on the server and stored encrypted like passwords. Gmail keeps the app-password route as an alternative.
+- Gmail labels and Outlook folders (also nested ones) in the sidebar; incremental sync through Gmail's history and Graph's change times; reading, attachments, flags, archive, trash, Move To, replies and drafts through the APIs.
+- Settings › Mail Accounts shows how an account is connected and offers **Sign In Again** when a provider no longer accepts the sign-in; removing a Google account revokes the grant.
+- Operator guide for creating the Google Cloud OAuth client and the Microsoft Entra app registration, including Google's verification rules for restricted scopes.
+- Tests: OAuth, Gmail and Graph adapters against a local fake of both providers (PKCE, wrong secrets, missing scopes, token refresh, history expiry, immutable ids); database checks for the new columns and functions; end-to-end tests of both sign-ins in the browser, including a refused consent.
+
+### Fixed
+
+- Gmail messages appeared twice in conversations, Flagged and search across mailboxes, because Gmail lists them in the Inbox and in All Mail. Views across folders now show each message once (also for Gmail over IMAP).
+
 ## [0.3.0] — 2026-12-10 — Phase 3, part 1: Mail with iCloud and IMAP
 
 Phase 3 is in progress: IMAP accounts work end to end; Gmail sign-in with Google and Outlook follow.
