@@ -17,8 +17,8 @@
     "@types/sanitize-html": "2.16.2"
   },
   "dependencies": {
-    "imapflow": "2.12.2",
-    "nodemailer": "10.6.6",
-    "sanitize-html": "2.18.2"
+    "imapflow": "2.15.1",
+    "nodemailer": "10.6.8",
+    "sanitize-html": "2.19.0"
   }
 }
